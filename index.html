@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>تطبيق الكاشير وتطبيق الموصل — نظام وضاح الحزمي (فرع العليا)</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#146c38" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="وضاح الحزمي" />
+  <link rel="apple-touch-icon" href="https://waddah3546-svg.github.io/waddah-ali-app/icon-192.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <style id="dynamicPrintSizeStyle">
@@ -1332,6 +1339,7 @@
     let loggedInCourierId = null;
     let audioCtx = null;
     let toastTimer = null;
+    let deferredPwaPrompt = null;
 
     // حالة الربط مع Cloud Firestore
     let fbDbInstance = null;
@@ -1457,6 +1465,18 @@
       toastTimer = setTimeout(() => {
         if (box) box.innerHTML = '';
       }, 2600);
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPwaPrompt = e;
+    });
+
+    function registerPwaServiceWorker() {
+      if (!('serviceWorker' in navigator)) return;
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: '/waddah-ali-app/' }).catch(() => {});
+      });
     }
 
     function createInitialState() {
@@ -3129,6 +3149,8 @@
       renderCourierAccountsTable();
       updateFirebaseConnectionUI();
     }
+
+    registerPwaServiceWorker();
 
     document.addEventListener('DOMContentLoaded', () => {
       state = loadState();
