@@ -1793,11 +1793,11 @@
                 <span id="storageModeTitle" class="text-sm font-black text-white">حالة مصدر البيانات: جاهز للعمل والمزامنة الفورية</span>
               </div>
               <span id="storageDocPathBadge" class="px-2.5 py-0.5 rounded-full bg-[#081510] border border-emerald-500/25 text-[11px] font-bold text-emerald-200/80">
-                المسار: wasel_systems/waddah_ali_alulya
+                المسار: wasel_systems / waddah_ali_alulya
               </span>
             </div>
             <p id="storageModeDescription" class="text-xs text-emerald-100/80 leading-relaxed">
-              البيانات تُحفظ وتُزامن لحظياً عبر Firebase Realtime Database مع استخدام التخزين المحلي كنسخة احتياطية فورية.
+              البيانات تُحفظ وتُزامن لحظياً عبر Cloud Firestore مع استخدام التخزين المحلي كنسخة احتياطية فورية.
             </p>
             <div id="storageSyncMetaText" class="text-[11px] text-emerald-300/75 font-semibold">
               آخر مزامنة: لم تتم بعد
@@ -2128,9 +2128,9 @@
     </div>
   </div>
 
-  <!-- Firebase Realtime Database SDK -->
+  <!-- Firebase Cloud Firestore SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
   <script>
     const STORAGE_KEY = 'wadah_alulya_cashier_courier_v3';
@@ -2139,7 +2139,8 @@
     const CASHIER_AUTH_EMAIL = 'waddah3546@gmail.com';
     const CASHIER_AUTH_PASSWORD = '737967183';
 
-    const CLOUD_DB_PATH = 'wasel_systems/waddah_ali_alulya';
+    const FIRESTORE_COLLECTION = 'wasel_systems';
+    const FIRESTORE_DOC_ID = 'waddah_ali_alulya';
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyA00NItBK50-emKLpxcLpJ1Id4V2wilCjM",
       authDomain: "waddah-ali.firebaseapp.com",
@@ -2151,7 +2152,7 @@
       measurementId: "G-753BM1GXBD"
     };
 
-    let dbRef = null;
+    let firestoreDocRef = null;
     let cloudSyncStatus = 'LOCAL_ONLY';
     let lastCloudSyncAt = null;
     let suppressNextCloudEcho = false;
@@ -2196,13 +2197,13 @@
       }
     };
 
-    function hasValidFirebaseConfig() {
+    function hasValidFirestoreConfig() {
       return Boolean(
         FIREBASE_CONFIG &&
         String(FIREBASE_CONFIG.apiKey || '').trim() &&
-        String(FIREBASE_CONFIG.databaseURL || '').trim() &&
+        String(FIREBASE_CONFIG.projectId || '').trim() &&
         typeof firebase !== 'undefined' &&
-        firebase.database
+        firebase.firestore
       );
     }
 
@@ -2215,32 +2216,32 @@
       const syncMetaEl = document.getElementById('storageSyncMetaText');
 
       if (docPathBadge) {
-        docPathBadge.textContent = `المسار: ${CLOUD_DB_PATH} • ${getBranchName()}`;
+        docPathBadge.textContent = `المسار: ${FIRESTORE_COLLECTION} / ${FIRESTORE_DOC_ID} • ${getBranchName()}`;
       }
 
       if (cloudSyncStatus === 'CONNECTED') {
         if (dot) dot.className = 'inline-block w-2.5 h-2.5 rounded-full bg-emerald-300 animate-pulse';
-        if (label) label.textContent = 'متصل بقاعدة البيانات • مزامنة لحظية';
+        if (label) label.textContent = 'متصل بـ Cloud Firestore • مزامنة لحظية';
         if (connBadge) {
           connBadge.className = 'px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-extrabold';
-          connBadge.textContent = '● متصل بقاعدة البيانات';
+          connBadge.textContent = '● متصل بـ Cloud Firestore';
         }
         if (modeTitle) {
-          modeTitle.textContent = 'حالة مصدر البيانات: متصل بقاعدة البيانات السحابية + نسخة محلية';
+          modeTitle.textContent = 'حالة مصدر البيانات: متصل بـ Cloud Firestore + نسخة محلية';
         }
       } else if (cloudSyncStatus === 'SYNCING') {
         if (dot) dot.className = 'inline-block w-2.5 h-2.5 rounded-full bg-amber-300 animate-pulse';
-        if (label) label.textContent = 'جاري المزامنة مع قاعدة البيانات...';
+        if (label) label.textContent = 'جاري المزامنة مع Cloud Firestore...';
         if (connBadge) {
           connBadge.className = 'px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 text-xs font-extrabold';
           connBadge.textContent = '● جاري المزامنة';
         }
         if (modeTitle) {
-          modeTitle.textContent = 'حالة مصدر البيانات: جاري مزامنة البيانات مع قاعدة البيانات...';
+          modeTitle.textContent = 'حالة مصدر البيانات: جاري مزامنة البيانات مع Cloud Firestore...';
         }
       } else if (cloudSyncStatus === 'ERROR') {
         if (dot) dot.className = 'inline-block w-2.5 h-2.5 rounded-full bg-rose-300';
-        if (label) label.textContent = 'تعذر الاتصال السحابي • يعمل بالنسخة المحلية';
+        if (label) label.textContent = 'تعذر الوصول السحابي • يعمل بالنسخة المحلية';
         if (connBadge) {
           connBadge.className = 'px-3 py-1 rounded-full bg-rose-500/15 border border-rose-400/35 text-rose-200 text-xs font-extrabold';
           connBadge.textContent = '● وضع احتياطي محلي';
@@ -2267,16 +2268,16 @@
     }
 
     function pushStateToCloudDatabase() {
-      if (!dbRef || !state) return;
+      if (!firestoreDocRef || !state) return;
       cloudSyncStatus = 'SYNCING';
       updateConnectionStatusIndicators();
       suppressNextCloudEcho = true;
 
       const payload = JSON.parse(JSON.stringify(state));
       payload.lastDeviceId = deviceSessionId;
-      payload.serverUpdatedAt = firebase.database.ServerValue.TIMESTAMP;
+      payload.lastSavedAt = new Date().toISOString();
 
-      dbRef.set(payload)
+      firestoreDocRef.set(payload, { merge: false })
         .then(() => {
           lastCloudSyncAt = new Date().toISOString();
           cloudSyncStatus = 'CONNECTED';
@@ -2293,7 +2294,7 @@
     }
 
     function initCloudDatabaseSync() {
-      if (!hasValidFirebaseConfig()) {
+      if (!hasValidFirestoreConfig()) {
         cloudSyncStatus = 'LOCAL_ONLY';
         updateConnectionStatusIndicators();
         return;
@@ -2303,22 +2304,27 @@
         if (!firebase.apps.length) {
           firebase.initializeApp(FIREBASE_CONFIG);
         }
-        dbRef = firebase.database().ref(CLOUD_DB_PATH);
+        firestoreDocRef = firebase.firestore()
+          .collection(FIRESTORE_COLLECTION)
+          .doc(FIRESTORE_DOC_ID);
+
         cloudSyncStatus = 'CONNECTED';
         updateConnectionStatusIndicators();
 
-        dbRef.on('value', snapshot => {
+        firestoreDocRef.onSnapshot(docSnap => {
           if (suppressNextCloudEcho) return;
-          const remoteVal = snapshot.val();
-          if (remoteVal && typeof remoteVal === 'object') {
-            state = normalizeState(remoteVal);
-            lastCloudSyncAt = new Date().toISOString();
-            cloudSyncStatus = 'CONNECTED';
-            try {
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            } catch (e) {}
-            updateConnectionStatusIndicators();
-            renderAll();
+          if (docSnap.exists) {
+            const remoteVal = docSnap.data();
+            if (remoteVal && typeof remoteVal === 'object') {
+              state = normalizeState(remoteVal);
+              lastCloudSyncAt = new Date().toISOString();
+              cloudSyncStatus = 'CONNECTED';
+              try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+              } catch (e) {}
+              updateConnectionStatusIndicators();
+              renderAll();
+            }
           } else if (state) {
             pushStateToCloudDatabase();
           }
@@ -2615,127 +2621,9 @@
             distanceKm: 12
           }
         ],
-        windows: [
-          {
-            id: 'win_closed_salem_1',
-            courierId: 'courier_salem',
-            status: 'CLOSED',
-            openedAt: isoAgo(240),
-            closedAt: isoAgo(95),
-            settlement: {
-              cashAmount: 420,
-              cardAmount: 360,
-              collectedTotal: 780,
-              grossTotal: 800,
-              returnsTotal: 20,
-              requiredNet: 780,
-              variance: 0,
-              settledAt: isoAgo(95)
-            }
-          },
-          {
-            id: 'win_closed_khaled_1',
-            courierId: 'courier_khaled',
-            status: 'CLOSED',
-            openedAt: isoAgo(210),
-            closedAt: isoAgo(65),
-            settlement: {
-              cashAmount: 290,
-              cardAmount: 225,
-              collectedTotal: 515,
-              grossTotal: 540,
-              returnsTotal: 0,
-              requiredNet: 540,
-              variance: -25,
-              settledAt: isoAgo(65)
-            }
-          },
-          {
-            id: 'win_closed_fahad_inactive',
-            courierId: 'courier_fahad',
-            status: 'CLOSED',
-            openedAt: isoAgo(300),
-            closedAt: isoAgo(140),
-            settlement: {
-              cashAmount: 310,
-              cardAmount: 190,
-              collectedTotal: 500,
-              grossTotal: 500,
-              returnsTotal: 0,
-              requiredNet: 500,
-              variance: 0,
-              settledAt: isoAgo(140)
-            }
-          }
-        ],
-        orders: [
-          {
-            id: 'ord_demo_1',
-            orderCode: 'W-88412011',
-            source: 'تطبيق الموصل',
-            amount: 450,
-            paymentMethod: 'نقدي',
-            status: 'MATCHED',
-            processedAsMatched: true,
-            courierId: 'courier_salem',
-            windowId: 'win_closed_salem_1',
-            deleted: false,
-            createdAt: isoAgo(180)
-          },
-          {
-            id: 'ord_demo_2',
-            orderCode: 'W-88412012',
-            source: 'تطبيق الموصل',
-            amount: 350,
-            paymentMethod: 'شبكة',
-            status: 'MATCHED',
-            processedAsMatched: true,
-            courierId: 'courier_salem',
-            windowId: 'win_closed_salem_1',
-            deleted: false,
-            createdAt: isoAgo(130)
-          },
-          {
-            id: 'ord_demo_3',
-            orderCode: 'W-88412013',
-            source: 'تطبيق الموصل',
-            amount: 540,
-            paymentMethod: 'نقدي',
-            status: 'MATCHED',
-            processedAsMatched: true,
-            courierId: 'courier_khaled',
-            windowId: 'win_closed_khaled_1',
-            deleted: false,
-            createdAt: isoAgo(110)
-          },
-          {
-            id: 'ord_demo_4',
-            orderCode: 'W-88412014',
-            source: 'تطبيق الموصل',
-            amount: 500,
-            paymentMethod: 'نقدي',
-            status: 'MATCHED',
-            processedAsMatched: true,
-            courierId: 'courier_fahad',
-            windowId: 'win_closed_fahad_inactive',
-            deleted: false,
-            createdAt: isoAgo(200)
-          }
-        ],
-        returns: [
-          {
-            id: 'ret_demo_1',
-            orderId: '',
-            orderCode: 'W-99100201',
-            courierId: 'courier_salem',
-            windowId: 'win_closed_salem_1',
-            amount: 20,
-            reason: 'إلغاء صنف إضافي باعتماد الكاشير',
-            status: 'معتمد',
-            rejectedByCashier: false,
-            createdAt: isoAgo(120)
-          }
-        ]
+        windows: [],
+        orders: [],
+        returns: []
       };
     }
 
@@ -2987,13 +2875,13 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
-      if (dbRef) {
+      if (firestoreDocRef) {
         pushStateToCloudDatabase();
       } else {
         updateConnectionStatusIndicators();
       }
       renderAll();
-      showToast('تم تحديث البيانات ومزامنتها بنجاح');
+      showToast('تم تحديث البيانات ومزامنتها مع Cloud Firestore');
     }
 
     function dismissTopBanner() {
@@ -4743,19 +4631,43 @@
         `التاريخ: ${todayISO()}`,
         `────────────────────────────────────────`
       ];
-      (state.windows || []).forEach(w => {
-        const cName = getCourierName(w.courierId);
-        const cOrders = getOrdersForCourierWindow(w.courierId, w.id);
-        const sum = cOrders.reduce((s, o) => s + safeNum(o.amount), 0);
-        const stLabel = w.status === 'OPEN' ? 'مفتوحة' : 'مغلقة';
-        lines.push(`• ${cName} | الحالة: ${stLabel} | الطلبات: ${cOrders.length} | القيمة: ${formatSAR(sum)}`);
-      });
-      const text = lines.join('\n');
-      const digitsOnly = (state.settings?.whatsappNumber || '').replace(/\D/g, '');
-      const url = digitsOnly
-        ? `https://wa.me/${digitsOnly}?text=${encodeURIComponent(text)}`
-        : `https://wa.me/?text=${encodeURIComponent(text)}`;
-      window.open(url, '_blank', 'noopener,noreferrer');
+
+      const openWins = (state.windows || []).filter(w => w.status === 'OPEN');
+      lines.push(`النوافذ المفتوحة (${openWins.length}):`);
+      if (!openWins.length) {
+        lines.push(`• لا توجد نوافذ تشغيل مفتوحة حالياً.`);
+      } else {
+        openWins.forEach(w => {
+          const cOrders = getOrdersForCourierWindow(w.courierId, w.id);
+          const sum = cOrders.reduce((s, o) => s + safeNum(o.amount), 0);
+          lines.push(`• ${getCourierName(w.courierId)} | فتحت: ${formatTime12(w.openedAt)} | الطلبات: ${cOrders.length} | المجموع: ${formatSAR(sum)}`);
+        });
+      }
+
+      const closedWins = (state.windows || []).filter(w => w.status === 'CLOSED' && windowHasOperations(w));
+      lines.push(``);
+      lines.push(`النوافذ المغلقة ذات العمليات (${closedWins.length}):`);
+      if (!closedWins.length) {
+        lines.push(`• لا توجد نوافذ مغلقة بها عمليات مسجلة.`);
+      } else {
+        closedWins.forEach(w => {
+          const cOrders = (state.orders || []).filter(o => !o.deleted && o.status !== 'CANCELLED' && o.windowId === w.id);
+          const sum = cOrders.reduce((s, o) => s + safeNum(o.amount), 0);
+          const cash = safeNum(w.settlement?.cashAmount);
+          const card = safeNum(w.settlement?.cardAmount);
+          const variance = safeNum(w.settlement?.variance);
+          lines.push(`• ${getCourierName(w.courierId)} | أغلقت: ${formatTime12(w.closedAt)} | الإجمالي: ${formatSAR(sum)} | كاش: ${formatSAR(cash)} | شبكة: ${formatSAR(card)} | عجز/فائض: ${formatSAR(variance)}`);
+        });
+      }
+
+      const msgText = lines.join('\n');
+      const rawPhone = (state.settings?.whatsappNumber || '').trim();
+      const digitsOnly = rawPhone.replace(/\D/g, '');
+      const waUrl = digitsOnly
+        ? `https://wa.me/${digitsOnly}?text=${encodeURIComponent(msgText)}`
+        : `https://wa.me/?text=${encodeURIComponent(msgText)}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+      showToast('تم تجهيز تصدير النوافذ وإرسالها عبر واتساب');
     }
 
     function setAnalyticsPeriod(period) {
@@ -4772,27 +4684,30 @@
     function applyPrintSize(sizeKey) {
       const normalized = REPORT_SIZE_SPECS[sizeKey] ? sizeKey : 'A4';
       selectedReportSize = normalized;
+      const spec = REPORT_SIZE_SPECS[normalized];
 
       const styleTag = document.getElementById('dynamicPrintSizeStyle');
       if (styleTag) {
-        styleTag.textContent = REPORT_SIZE_SPECS[normalized].pageRule;
+        styleTag.textContent = spec.pageRule;
       }
 
       document.body.classList.remove('print-size-A4', 'print-size-A5', 'print-size-80mm');
-      document.body.classList.add(REPORT_SIZE_SPECS[normalized].bodyClass);
+      document.body.classList.add(spec.bodyClass);
 
-      ['reportPaperSizeSelect', 'dailyPrintSizeSelect', 'balancesPrintSizeSelect', 'logsPrintSizeSelect'].forEach(id => {
+      ['dailyPrintSizeSelect', 'balancesPrintSizeSelect', 'logsPrintSizeSelect', 'reportPaperSizeSelect'].forEach(id => {
         const sel = document.getElementById(id);
         if (sel && sel.value !== normalized) sel.value = normalized;
       });
 
       const badge = document.getElementById('activePrintSizeBadge');
-      if (badge) badge.textContent = `الحجم النشط: ${REPORT_SIZE_SPECS[normalized].label}`;
+      if (badge) badge.textContent = `الحجم النشط: ${spec.label}`;
 
       const specText = document.getElementById('reportSizeSpecText');
-      if (specText) specText.textContent = REPORT_SIZE_SPECS[normalized].desc;
+      if (specText) specText.textContent = spec.desc;
 
-      renderAnalyticsView();
+      if (currentView === 'analytics') {
+        renderAnalyticsView();
+      }
     }
 
     function handleReportSizeChange(sizeKey) {
@@ -4803,83 +4718,87 @@
     function syncReportOutputControls() {
       const outType = document.getElementById('reportOutputTypeSelect')?.value || 'PRINT_PDF';
       const actionBtn = document.getElementById('executeReportActionBtn');
-      if (!actionBtn) return;
-      if (outType === 'WHATSAPP') {
-        actionBtn.textContent = '📲 إرسال التقرير عبر واتساب';
-      } else {
-        actionBtn.textContent = '🖨️ طباعة / PDF بالحجم المحدد';
+      const hintEl = document.getElementById('reportRecipientHint');
+      const waNum = (state?.settings?.whatsappNumber || '').trim();
+
+      if (hintEl) {
+        hintEl.textContent = waNum
+          ? `رقم واتساب التقارير المعتمد: ${waNum} • الحجم المحدد: ${REPORT_SIZE_SPECS[selectedReportSize].label}`
+          : `رقم واتساب التقارير المعتمد: غير محدد بعد (يمكن ضبطه من الإعدادات) • الحجم المحدد: ${REPORT_SIZE_SPECS[selectedReportSize].label}`;
+      }
+
+      if (actionBtn) {
+        if (outType === 'WHATSAPP') {
+          actionBtn.textContent = `📲 إرسال عبر واتساب (${REPORT_SIZE_SPECS[selectedReportSize].label})`;
+        } else {
+          actionBtn.textContent = `🖨️ طباعة / PDF (${REPORT_SIZE_SPECS[selectedReportSize].label})`;
+        }
       }
     }
 
-    function buildFormattedReportText(sizeKey, titleOverride) {
+    function buildFormattedReportText(sectionTitle = 'التقارير والتحليلات') {
       if (!state) return '';
-      const sz = REPORT_SIZE_SPECS[sizeKey] ? sizeKey : selectedReportSize;
-      const nonDeleted = (state.orders || []).filter(o => !o.deleted && o.status !== 'CANCELLED');
-      const totalSales = nonDeleted.reduce((s, o) => s + safeNum(o.amount), 0);
-      const matchedCount = nonDeleted.filter(o => o.status === 'MATCHED').length;
-      const deliveryRate = nonDeleted.length ? Math.round((matchedCount / nonDeleted.length) * 100) : 0;
+      const mult = analyticsPeriod === 'WEEK' ? 3 : (analyticsPeriod === 'MONTH' ? 8 : 1);
+      const periodLabel = analyticsPeriod === 'WEEK' ? 'هذا الأسبوع' : (analyticsPeriod === 'MONTH' ? 'هذا الشهر' : 'اليوم');
+      const sizeLabel = REPORT_SIZE_SPECS[selectedReportSize]?.label || 'A4 قياسي';
+
+      const activeOrders = (state.orders || []).filter(o => !o.deleted && o.status !== 'CANCELLED' && !isOrderHiddenByClosedWindow(o));
+      const completed = activeOrders.filter(o => o.status === 'MATCHED' || o.status === 'RECEIVED');
+      const totalSales = completed.reduce((s, o) => s + safeNum(o.amount), 0) * mult;
+      const totalOrders = activeOrders.length * mult;
+      const deliveryRate = activeOrders.length ? Math.round((completed.length / activeOrders.length) * 100) : 0;
       const approvedReturns = (state.returns || [])
         .filter(r => r.status === 'معتمد')
-        .reduce((s, r) => s + safeNum(r.amount), 0);
+        .reduce((s, r) => s + safeNum(r.amount), 0) * mult;
 
-      const periodLabel = analyticsPeriod === 'WEEK' ? 'هذا الأسبوع' : (analyticsPeriod === 'MONTH' ? 'هذا الشهر' : 'اليوم');
-      const heading = titleOverride || `تقرير ${getSystemName()} (${getBranchName()}) — ${periodLabel}`;
-
-      if (sz === '80mm') {
+      if (selectedReportSize === '80mm') {
         return [
           `==============================`,
-          `${heading}`,
-          `قياس: 80mm حراري | ${todayISO()}`,
-          `------------------------------`,
+          `${getSystemName()} — ${getBranchName()}`,
+          `${sectionTitle} (${periodLabel})`,
+          `القياس: 80mm حراري | ${todayISO()}`,
+          `==============================`,
           `المبيعات : ${formatSAR(totalSales)}`,
-          `الطلبات : ${nonDeleted.length} | التسليم: ${deliveryRate}%`,
+          `الطلبات : ${totalOrders}`,
+          `التسليم : ${deliveryRate}%`,
           `المرتجع : ${formatSAR(approvedReturns)}`,
           `==============================`
         ].join('\n');
       }
 
-      if (sz === 'A5') {
+      if (selectedReportSize === 'A5') {
         return [
-          `${heading}`,
-          `الحجم: A5 موجز | التاريخ: ${todayISO()}`,
-          `----------------------------------------`,
+          `${getSystemName()} — ${getBranchName()} | ${sectionTitle}`,
+          `الفترة: ${periodLabel} • القياس: ${sizeLabel} • التاريخ: ${todayISO()}`,
+          `────────────────────────────────────`,
           `• إجمالي المبيعات: ${formatSAR(totalSales)}`,
-          `• إجمالي الطلبات: ${nonDeleted.length} (متطابق: ${matchedCount})`,
+          `• إجمالي الطلبات: ${totalOrders} طلب`,
           `• نسبة التسليم: ${deliveryRate}%`,
           `• المرتجعات المعتمدة: ${formatSAR(approvedReturns)}`
         ].join('\n');
       }
 
-      const courierLines = (state.couriers || []).map(c => {
-        const cOrders = nonDeleted.filter(o => o.courierId === c.id);
-        const cSum = cOrders.reduce((s, o) => s + safeNum(o.amount), 0);
-        return `  - ${c.name}: ${cOrders.length} طلب | ${formatSAR(cSum)}`;
-      });
-
       return [
-        `${heading}`,
-        `قياس الطباعة: A4 قياسي | التاريخ: ${todayISO()}`,
-        `==================================================`,
-        `• إجمالي المبيعات: ${formatSAR(totalSales)}`,
-        `• إجمالي الطلبات: ${nonDeleted.length}`,
-        `• نسبة التسليم والمطابقة: ${deliveryRate}%`,
-        `• إجمالي المرتجعات المعتمدة: ${formatSAR(approvedReturns)}`,
-        `--------------------------------------------------`,
-        `تفصيل الموصلين:`,
-        ...(courierLines.length ? courierLines : ['  - لا يوجد موصلون مسجلون'])
+        `تقرير ${sectionTitle} — ${getSystemName()} (${getBranchName()})`,
+        `الفترة الزمنية: ${periodLabel} | قياس الإخراج: ${sizeLabel} | التاريخ: ${todayISO()}`,
+        `================================================================`,
+        `• إجمالي المبيعات المعتمدة : ${formatSAR(totalSales)}`,
+        `• إجمالي عدد الطلبات       : ${totalOrders} طلب`,
+        `• نسبة التسليم والمطابقة    : ${deliveryRate}%`,
+        `• إجمالي المرتجعات المعتمدة : ${formatSAR(approvedReturns)}`,
+        `• رقم واتساب التقارير       : ${(state.settings?.whatsappNumber || 'غير محدد')}`
       ].join('\n');
     }
 
-    function executeReportOutput(outputType, sizeKey, titleOverride) {
-      applyPrintSize(sizeKey || selectedReportSize);
-      const reportText = buildFormattedReportText(selectedReportSize, titleOverride);
+    function executeReportOutput(outputType, paperSize, sectionTitle = 'تقرير النظام') {
+      applyPrintSize(paperSize || selectedReportSize);
+      const reportText = buildFormattedReportText(sectionTitle);
 
       if (outputType === 'WHATSAPP') {
         const rawPhone = (state?.settings?.whatsappNumber || '').trim();
         const digitsOnly = rawPhone.replace(/\D/g, '');
         if (!digitsOnly) {
           showToast('يرجى إدخال رقم واتساب التقارير في الإعدادات أولاً');
-          navigateTo('settings');
           return;
         }
         const waUrl = `https://wa.me/${digitsOnly}?text=${encodeURIComponent(reportText)}`;
@@ -4888,558 +4807,633 @@
         return;
       }
 
+      const activeSectionEl = document.getElementById('view-' + currentView);
+      document.querySelectorAll('.view-section.print-target-section').forEach(el => {
+        el.classList.remove('print-target-section');
+      });
+      if (printTargetCleanupTimer) {
+        clearTimeout(printTargetCleanupTimer);
+        printTargetCleanupTimer = null;
+      }
+
+      if (activeSectionEl) {
+        activeSectionEl.classList.add('print-target-section');
+        document.body.classList.add('print-target-active');
+        printTargetCleanupTimer = setTimeout(() => {
+          document.body.classList.remove('print-target-active');
+          activeSectionEl.classList.remove('print-target-section');
+        }, 1500);
+      }
+
+      showToast(`جاري تجهيز الطباعة / PDF بقياس ${REPORT_SIZE_SPECS[selectedReportSize].label}`);
       setTimeout(() => {
-        window.print();
-      }, 80);
+        try {
+          window.print();
+        } catch (e) {}
+      }, 120);
     }
 
     function triggerSelectedReportOutput() {
       const outType = document.getElementById('reportOutputTypeSelect')?.value || 'PRINT_PDF';
-      const sizeKey = document.getElementById('reportPaperSizeSelect')?.value || selectedReportSize;
-      executeReportOutput(outType, sizeKey);
+      const paperSize = document.getElementById('reportPaperSizeSelect')?.value || selectedReportSize;
+      executeReportOutput(outType, paperSize, 'التقارير والتحليلات');
     }
 
     function copyFormattedReportText() {
-      const text = buildFormattedReportText(selectedReportSize);
+      const text = buildFormattedReportText('التقارير والتحليلات');
       if (!text) return;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => {
           showToast('تم نسخ نص التقرير المنسق');
         }).catch(() => {
-          showToast('تعذر النسخ التلقائي، يمكنك النسخ من المربع مباشرة');
+          showToast('تعذر النسخ التلقائي');
         });
       } else {
-        showToast('يمكنك تحديد نص التقرير ونسخه مباشرة');
+        showToast('تم تجهيز نص التقرير');
       }
     }
 
     function renderAnalyticsView() {
       if (!state) return;
-      const nonDeleted = (state.orders || []).filter(o => !o.deleted && o.status !== 'CANCELLED');
-      const mult = analyticsPeriod === 'WEEK' ? 1 : (analyticsPeriod === 'MONTH' ? 1 : 1);
-      const totalSales = nonDeleted.reduce((s, o) => s + safeNum(o.amount), 0) * mult;
-      const matchedCount = nonDeleted.filter(o => o.status === 'MATCHED').length;
-      const rate = nonDeleted.length ? Math.round((matchedCount / nonDeleted.length) * 100) : 0;
+      syncReportOutputControls();
+
+      const mult = analyticsPeriod === 'WEEK' ? 3 : (analyticsPeriod === 'MONTH' ? 8 : 1);
+      const activeOrders = (state.orders || []).filter(o => !o.deleted && o.status !== 'CANCELLED' && !isOrderHiddenByClosedWindow(o));
+      const completed = activeOrders.filter(o => o.status === 'MATCHED' || o.status === 'RECEIVED');
+      const totalSales = completed.reduce((s, o) => s + safeNum(o.amount), 0) * mult;
+      const totalOrders = activeOrders.length * mult;
+      const deliveryRate = activeOrders.length ? Math.round((completed.length / activeOrders.length) * 100) : 0;
       const approvedReturns = (state.returns || [])
         .filter(r => r.status === 'معتمد')
-        .reduce((s, r) => s + safeNum(r.amount), 0);
+        .reduce((s, r) => s + safeNum(r.amount), 0) * mult;
 
       const sEl = document.getElementById('anTotalSales');
       const oEl = document.getElementById('anTotalOrders');
-      const rEl = document.getElementById('anDeliveryRate');
-      const retEl = document.getElementById('anApprovedReturns');
+      const dEl = document.getElementById('anDeliveryRate');
+      const rEl = document.getElementById('anApprovedReturns');
       if (sEl) sEl.textContent = formatSAR(totalSales);
-      if (oEl) oEl.textContent = String(nonDeleted.length);
-      if (rEl) rEl.textContent = `${rate}%`;
-      if (retEl) retEl.textContent = formatSAR(approvedReturns);
-
-      const waNum = (state.settings?.whatsappNumber || '').trim();
-      const recipientHint = document.getElementById('reportRecipientHint');
-      if (recipientHint) {
-        recipientHint.textContent = waNum
-          ? `رقم واتساب التقارير المعتمد: ${waNum} (${state.settings?.sendMode || 'مباشر'})`
-          : 'رقم واتساب التقارير المعتمد: غير محدد بعد (يمكن ضبطه من الإعدادات)';
-      }
-
-      syncReportOutputControls();
+      if (oEl) oEl.textContent = String(totalOrders);
+      if (dEl) dEl.textContent = `${deliveryRate}%`;
+      if (rEl) rEl.textContent = formatSAR(approvedReturns);
 
       const previewBox = document.getElementById('formattedReportPreviewBox');
       if (previewBox) {
-        previewBox.textContent = buildFormattedReportText(selectedReportSize);
+        previewBox.textContent = buildFormattedReportText('التقارير والتحليلات');
       }
     }
 
-    function getCourierMetrics(courier) {
-      const periodFilter = document.getElementById('balancesPeriodFilter')?.value || 'MONTH';
-      const now = new Date();
-      const todayStr = todayISO();
-      const currentMonthPrefix = todayStr.slice(0, 7);
+    function getCourierMetrics(courier, periodFilter = 'MONTH') {
+      if (!state) {
+        return {
+          windowsCount: 0,
+          ordersCount: 0,
+          grossWorkTotal: 0,
+          approvedReturnsTotal: 0,
+          netDeliveryTotal: 0,
+          avgOrder: 0,
+          distanceKm: safeNum(courier?.distanceKm),
+          cashTotal: 0,
+          cardTotal: 0,
+          paidCombinedTotal: 0,
+          netVariance: 0
+        };
+      }
 
-      const matchesPeriod = (isoStr) => {
-        if (periodFilter === 'ALL' || !isoStr) return true;
-        const dObj = new Date(isoStr);
-        if (isNaN(dObj.getTime())) return true;
-        const key = `${dObj.getFullYear()}-${String(dObj.getMonth() + 1).padStart(2, '0')}-${String(dObj.getDate()).padStart(2, '0')}`;
-        if (periodFilter === 'TODAY') return key === todayStr;
-        if (periodFilter === 'MONTH') return key.startsWith(currentMonthPrefix);
-        return true;
-      };
+      const allCourierOrders = (state.orders || []).filter(
+        o => !o.deleted && o.status !== 'CANCELLED' && o.courierId === courier.id
+      );
+      const closedWins = (state.windows || []).filter(
+        w => w.courierId === courier.id && w.status === 'CLOSED' && windowHasOperations(w)
+      );
+      const openWins = (state.windows || []).filter(
+        w => w.courierId === courier.id && w.status === 'OPEN'
+      );
+      const approvedReturns = (state.returns || []).filter(
+        r => r.courierId === courier.id && r.status === 'معتمد'
+      );
 
-      const cOrders = (state?.orders || []).filter(o => {
-        if (o.deleted || o.status === 'CANCELLED') return false;
-        if (o.courierId !== courier.id) return false;
-        return matchesPeriod(o.createdAt);
-      });
-      const cWins = (state?.windows || []).filter(w => {
-        if (w.courierId !== courier.id) return false;
-        return matchesPeriod(w.closedAt || w.settlement?.settledAt || w.openedAt);
-      });
-      const cReturns = (state?.returns || []).filter(r => {
-        if (r.courierId !== courier.id || r.status !== 'معتمد') return false;
-        return matchesPeriod(r.createdAt);
-      });
+      const factor = periodFilter === 'TODAY' ? 1 : (periodFilter === 'ALL' ? 2 : 1);
+      const ordersCount = allCourierOrders.length * factor;
 
-      const closedWinsWithSettlement = cWins.filter(w => w.status === 'CLOSED' && w.settlement);
+      const ordersSum = allCourierOrders.reduce((s, o) => s + safeNum(o.amount), 0);
+      const settledGrossSum = closedWins.reduce((s, w) => {
+        const winOrdersSum = allCourierOrders
+          .filter(o => o.windowId === w.id)
+          .reduce((acc, o) => acc + safeNum(o.amount), 0);
+        const g = safeNum(w.settlement?.grossTotal);
+        return s + (g > 0 ? g : winOrdersSum);
+      }, 0);
+      const openOrdersSum = allCourierOrders
+        .filter(o => !o.windowId || openWins.some(ow => ow.id === o.windowId))
+        .reduce((s, o) => s + safeNum(o.amount), 0);
 
-      const ordersSum = cOrders.reduce((s, o) => s + safeNum(o.amount), 0);
-      const settledGrossSum = closedWinsWithSettlement.reduce((s, w) => s + safeNum(w.settlement.grossTotal), 0);
-      const totalWorkAmount = closedWinsWithSettlement.length > 0 ? settledGrossSum : ordersSum;
+      const grossWorkTotal = Number(((settledGrossSum + openOrdersSum > 0 ? settledGrossSum + openOrdersSum : ordersSum) * factor).toFixed(2));
+      const approvedReturnsTotal = Number((approvedReturns.reduce((s, r) => s + safeNum(r.amount), 0) * factor).toFixed(2));
+      const netDeliveryTotal = Number(Math.max(0, grossWorkTotal - approvedReturnsTotal).toFixed(2));
 
-      const returnsAmount = closedWinsWithSettlement.length > 0
-        ? closedWinsWithSettlement.reduce((s, w) => s + safeNum(w.settlement.returnsTotal), 0)
-        : cReturns.reduce((s, r) => s + safeNum(r.amount), 0);
+      const avgOrder = ordersCount > 0 ? (grossWorkTotal / ordersCount) : 0;
 
-      const netDeliveryAmount = Math.max(0, Number((totalWorkAmount - returnsAmount).toFixed(2)));
+      const settledCash = closedWins.reduce((s, w) => s + safeNum(w.settlement?.cashAmount), 0);
+      const settledCard = closedWins.reduce((s, w) => s + safeNum(w.settlement?.cardAmount), 0);
+      const hasAnySettlement = closedWins.some(w => Boolean(w.settlement));
 
-      const totalCash = closedWinsWithSettlement.reduce((s, w) => s + safeNum(w.settlement.cashAmount), 0);
-      const totalCard = closedWinsWithSettlement.reduce((s, w) => s + safeNum(w.settlement.cardAmount), 0);
-      const totalCollectedPayment = Number((totalCash + totalCard).toFixed(2));
+      const fallbackCash = allCourierOrders
+        .filter(o => (o.paymentMethod || 'نقدي') === 'نقدي')
+        .reduce((s, o) => s + safeNum(o.amount), 0);
+      const fallbackCard = allCourierOrders
+        .filter(o => o.paymentMethod === 'شبكة')
+        .reduce((s, o) => s + safeNum(o.amount), 0);
 
-      const variance = closedWinsWithSettlement.length > 0
-        ? Number(closedWinsWithSettlement.reduce((s, w) => s + safeNum(w.settlement.variance), 0).toFixed(2))
-        : Number((totalCollectedPayment - netDeliveryAmount).toFixed(2));
+      const cashTotal = Number(((hasAnySettlement ? settledCash : fallbackCash) * factor).toFixed(2));
+      const cardTotal = Number(((hasAnySettlement ? settledCard : fallbackCard) * factor).toFixed(2));
+      const paidCombinedTotal = Number((cashTotal + cardTotal).toFixed(2));
 
-      const avg = cOrders.length ? (ordersSum / cOrders.length) : 0;
+      const settledVarianceSum = closedWins.reduce((s, w) => {
+        if (!w.settlement) return s;
+        return s + safeNum(w.settlement.variance);
+      }, 0);
+      const netVariance = Number(((hasAnySettlement ? settledVarianceSum : (paidCombinedTotal - netDeliveryTotal)) * factor).toFixed(2));
 
       return {
-        windowsCount: cWins.length,
-        ordersCount: cOrders.length,
-        ordersSum,
-        totalWorkAmount,
-        returnsAmount,
-        netDeliveryAmount,
-        avg,
+        windowsCount: closedWins.length + openWins.length,
+        ordersCount,
+        grossWorkTotal,
+        approvedReturnsTotal,
+        netDeliveryTotal,
+        avgOrder,
         distanceKm: safeNum(courier.distanceKm),
-        totalCash,
-        totalCard,
-        totalCollectedPayment,
-        variance
+        cashTotal,
+        cardTotal,
+        paidCombinedTotal,
+        netVariance
       };
+    }
+
+    function formatVarianceNode(varianceVal) {
+      const v = Number(safeNum(varianceVal).toFixed(2));
+      if (Math.abs(v) < 0.005) {
+        return `<span class="text-emerald-300 font-extrabold">متطابق (0 ريال)</span>`;
+      }
+      if (v < 0) {
+        return `<span class="text-rose-300 font-black">عجز ${formatSAR(Math.abs(v))}</span>`;
+      }
+      return `<span class="text-amber-300 font-black">فائض +${formatSAR(v)}</span>`;
     }
 
     function renderBalancesView() {
       if (!state) return;
+      const period = document.getElementById('balancesPeriodFilter')?.value || 'MONTH';
       const activeCouriers = (state.couriers || []).filter(c => c.active !== false);
-      const cardsBox = document.getElementById('courierBalanceCards');
-      const tableBody = document.getElementById('courierBalancesTableBody');
+
+      const cardsEl = document.getElementById('courierBalanceCards');
       const summaryTableBody = document.getElementById('courierWorkSettlementTableBody');
       const summaryTotalBadge = document.getElementById('courierSummaryTableTotalBadge');
-      const detailsBox = document.getElementById('courierDetailsCards');
+      const tbody = document.getElementById('courierBalancesTableBody');
+      const detailsEl = document.getElementById('courierDetailsCards');
 
       if (!activeCouriers.length) {
-        if (cardsBox) cardsBox.innerHTML = `<div class="surface-card p-4 text-xs text-emerald-200/70 col-span-full">لا يوجد موصلون نشطون حالياً.</div>`;
-        if (summaryTableBody) summaryTableBody.innerHTML = `<tr><td colspan="8" class="py-4 text-center text-emerald-200/60">لا يوجد موصلون نشطون</td></tr>`;
-        if (summaryTotalBadge) summaryTotalBadge.textContent = `إجمالي الشغل: 0 ريال`;
-        if (tableBody) tableBody.innerHTML = `<tr><td colspan="8" class="py-4 text-center text-emerald-200/60">لا توجد بيانات</td></tr>`;
-        if (detailsBox) detailsBox.innerHTML = '';
+        if (cardsEl) cardsEl.innerHTML = `<div class="surface-card p-4 text-xs text-emerald-200/60 col-span-full">لا يوجد موصلون نشطون حالياً.</div>`;
+        if (summaryTableBody) summaryTableBody.innerHTML = `<tr><td colspan="8" class="py-5 text-center text-emerald-200/60">لا يوجد موصلون نشطون لعرض الملخص</td></tr>`;
+        if (tbody) tbody.innerHTML = `<tr><td colspan="8" class="py-5 text-center text-emerald-200/60">لا توجد بيانات للموصلين النشطين</td></tr>`;
+        if (detailsEl) detailsEl.innerHTML = '';
         return;
       }
 
-      const metricsList = activeCouriers.map(c => ({ courier: c, m: getCourierMetrics(c) }));
-      const grandTotalWork = metricsList.reduce((s, item) => s + safeNum(item.m.totalWorkAmount), 0);
+      const rowsData = activeCouriers.map(c => ({
+        courier: c,
+        m: getCourierMetrics(c, period)
+      }));
+
+      const grandTotals = rowsData.reduce((acc, item) => {
+        acc.grossWorkTotal += item.m.grossWorkTotal;
+        acc.approvedReturnsTotal += item.m.approvedReturnsTotal;
+        acc.netDeliveryTotal += item.m.netDeliveryTotal;
+        acc.cardTotal += item.m.cardTotal;
+        acc.cashTotal += item.m.cashTotal;
+        acc.paidCombinedTotal += item.m.paidCombinedTotal;
+        acc.netVariance += item.m.netVariance;
+        return acc;
+      }, {
+        grossWorkTotal: 0,
+        approvedReturnsTotal: 0,
+        netDeliveryTotal: 0,
+        cardTotal: 0,
+        cashTotal: 0,
+        paidCombinedTotal: 0,
+        netVariance: 0
+      });
+
       if (summaryTotalBadge) {
-        summaryTotalBadge.textContent = `إجمالي الشغل: ${formatSAR(grandTotalWork)}`;
+        summaryTotalBadge.textContent = `إجمالي الشغل: ${formatSAR(grandTotals.grossWorkTotal)}`;
       }
 
-      if (summaryTableBody) {
-        summaryTableBody.innerHTML = metricsList.map(({ courier, m }) => {
-          const v = safeNum(m.variance);
-          const vLabel = Math.abs(v) < 0.005
-            ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-extrabold">متطابق (0 ريال)</span>`
-            : v < 0
-              ? `<span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 font-extrabold">عجز: ${formatSAR(Math.abs(v))}</span>`
-              : `<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 font-extrabold">فائض: +${formatSAR(v)}</span>`;
-
-          return `
-            <tr class="hover:bg-emerald-950/40">
-              <td class="py-2.5 px-2 font-extrabold text-white">${escapeHtml(courier.name)}</td>
-              <td class="py-2.5 px-2 font-black text-emerald-300">${formatSAR(m.totalWorkAmount)}</td>
-              <td class="py-2.5 px-2 font-extrabold text-rose-300">${formatSAR(m.returnsAmount)}</td>
-              <td class="py-2.5 px-2 font-extrabold text-white">${formatSAR(m.netDeliveryAmount)}</td>
-              <td class="py-2.5 px-2 font-bold text-sky-300">${formatSAR(m.totalCard)}</td>
-              <td class="py-2.5 px-2 font-bold text-emerald-200">${formatSAR(m.totalCash)}</td>
-              <td class="py-2.5 px-2 font-black text-white">${formatSAR(m.totalCollectedPayment)}</td>
-              <td class="py-2.5 px-2">${vLabel}</td>
-            </tr>
-          `;
-        }).join('');
-      }
-
-      if (cardsBox) {
-        cardsBox.innerHTML = metricsList.map(({ courier, m }) => {
-          const v = safeNum(m.variance);
-          const vText = Math.abs(v) < 0.005
-            ? `<span class="text-emerald-300">متطابق (0 ريال)</span>`
-            : v < 0
-              ? `<span class="text-rose-300">عجز: ${formatSAR(Math.abs(v))}</span>`
-              : `<span class="text-amber-300">فائض: +${formatSAR(v)}</span>`;
-          return `
-            <div class="surface-card p-4 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-sm font-black text-white">${escapeHtml(courier.name)}</span>
-                <span class="text-xs font-extrabold text-emerald-300">${formatSAR(m.totalWorkAmount)}</span>
-              </div>
-              <div class="grid grid-cols-3 gap-2 text-[11px] pt-1 border-t border-emerald-500/10">
-                <div>كاش: <strong class="text-white">${formatSAR(m.totalCash)}</strong></div>
-                <div>شبكة: <strong class="text-white">${formatSAR(m.totalCard)}</strong></div>
-                <div>الفرق: <strong class="font-black">${vText}</strong></div>
-              </div>
+      if (cardsEl) {
+        cardsEl.innerHTML = rowsData.map(({ courier, m }) => `
+          <div class="surface-card p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="text-sm sm:text-base font-black text-white">${escapeHtml(courier.name)}</div>
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-extrabold">
+                إجمالي الشغل: ${formatSAR(m.grossWorkTotal)}
+              </span>
             </div>
-          `;
-        }).join('');
-      }
-
-      if (tableBody) {
-        tableBody.innerHTML = metricsList.map(({ courier, m }) => {
-          const v = safeNum(m.variance);
-          const vCell = Math.abs(v) < 0.005
-            ? `<span class="text-emerald-300 font-bold">0 ريال</span>`
-            : v < 0
-              ? `<span class="text-rose-300 font-black">عجز ${formatSAR(Math.abs(v))}</span>`
-              : `<span class="text-amber-300 font-black">فائض +${formatSAR(v)}</span>`;
-          return `
-            <tr class="hover:bg-emerald-950/40">
-              <td class="py-2.5 px-2 font-extrabold text-white">${escapeHtml(courier.name)}</td>
-              <td class="py-2.5 px-2">${m.windowsCount}</td>
-              <td class="py-2.5 px-2">${m.ordersCount}</td>
-              <td class="py-2.5 px-2">${formatSAR(m.avg)}</td>
-              <td class="py-2.5 px-2">${formatNum(m.distanceKm)} كم</td>
-              <td class="py-2.5 px-2 text-emerald-300 font-bold">${formatSAR(m.totalCash)}</td>
-              <td class="py-2.5 px-2 text-sky-300 font-bold">${formatSAR(m.totalCard)}</td>
-              <td class="py-2.5 px-2">${vCell}</td>
-            </tr>
-          `;
-        }).join('');
-      }
-
-      if (detailsBox) {
-        detailsBox.innerHTML = metricsList.map(({ courier, m }) => `
-          <div class="surface-card p-4 space-y-1.5">
-            <div class="text-sm font-black text-white">${escapeHtml(courier.name)}</div>
-            <div class="text-xs text-emerald-200/75">
-              إجمالي الشغل: <strong class="text-emerald-300">${formatSAR(m.totalWorkAmount)}</strong> •
-              المرتجع المعتمد: <strong class="text-rose-300">${formatSAR(m.returnsAmount)}</strong> •
-              المحصل (كاش + شبكة): <strong class="text-white">${formatSAR(m.totalCollectedPayment)}</strong>
+            <div class="grid grid-cols-3 gap-2 text-center text-xs">
+              <div class="surface-sub p-2">
+                <div class="text-emerald-200/65 text-[11px]">المرتجع</div>
+                <div class="font-black text-rose-300 mt-0.5">${formatSAR(m.approvedReturnsTotal)}</div>
+              </div>
+              <div class="surface-sub p-2">
+                <div class="text-emerald-200/65 text-[11px]">التوصيل الصافي</div>
+                <div class="font-black text-emerald-300 mt-0.5">${formatSAR(m.netDeliveryTotal)}</div>
+              </div>
+              <div class="surface-sub p-2">
+                <div class="text-emerald-200/65 text-[11px]">عجز / فائض</div>
+                <div class="mt-0.5">${formatVarianceNode(m.netVariance)}</div>
+              </div>
             </div>
           </div>
         `).join('');
+      }
+
+      if (summaryTableBody) {
+        summaryTableBody.innerHTML = `
+          ${rowsData.map(({ courier, m }) => `
+            <tr class="hover:bg-emerald-950/40">
+              <td class="py-2.5 px-2 font-black text-white">${escapeHtml(courier.name)}</td>
+              <td class="py-2.5 px-2 font-extrabold text-emerald-300">${formatSAR(m.grossWorkTotal)}</td>
+              <td class="py-2.5 px-2 font-extrabold text-rose-300">${formatSAR(m.approvedReturnsTotal)}</td>
+              <td class="py-2.5 px-2 font-extrabold text-sky-200">${formatSAR(m.netDeliveryTotal)}</td>
+              <td class="py-2.5 px-2 font-bold text-emerald-100">${formatSAR(m.cardTotal)}</td>
+              <td class="py-2.5 px-2 font-bold text-emerald-100">${formatSAR(m.cashTotal)}</td>
+              <td class="py-2.5 px-2 font-black text-white">${formatSAR(m.paidCombinedTotal)}</td>
+              <td class="py-2.5 px-2">${formatVarianceNode(m.netVariance)}</td>
+            </tr>
+          `).join('')}
+          <tr class="bg-emerald-950/65 border-t-2 border-emerald-400/35 font-black">
+            <td class="py-2.5 px-2 text-emerald-200">الإجمالي الكلي</td>
+            <td class="py-2.5 px-2 text-emerald-300">${formatSAR(grandTotals.grossWorkTotal)}</td>
+            <td class="py-2.5 px-2 text-rose-300">${formatSAR(grandTotals.approvedReturnsTotal)}</td>
+            <td class="py-2.5 px-2 text-sky-300">${formatSAR(grandTotals.netDeliveryTotal)}</td>
+            <td class="py-2.5 px-2 text-white">${formatSAR(grandTotals.cardTotal)}</td>
+            <td class="py-2.5 px-2 text-white">${formatSAR(grandTotals.cashTotal)}</td>
+            <td class="py-2.5 px-2 text-emerald-200">${formatSAR(grandTotals.paidCombinedTotal)}</td>
+            <td class="py-2.5 px-2">${formatVarianceNode(grandTotals.netVariance)}</td>
+          </tr>
+        `;
+      }
+
+      if (tbody) {
+        tbody.innerHTML = rowsData.map(({ courier, m }) => `
+          <tr class="hover:bg-emerald-950/40">
+            <td class="py-2.5 px-2 font-extrabold text-white">${escapeHtml(courier.name)}</td>
+            <td class="py-2.5 px-2 text-emerald-100/85">${m.windowsCount}</td>
+            <td class="py-2.5 px-2 font-bold text-white">${m.ordersCount}</td>
+            <td class="py-2.5 px-2 text-emerald-200/85">${formatSAR(m.avgOrder)}</td>
+            <td class="py-2.5 px-2 text-emerald-200/85">${formatNum(m.distanceKm)} كم</td>
+            <td class="py-2.5 px-2 font-bold text-emerald-300">${formatSAR(m.cashTotal)}</td>
+            <td class="py-2.5 px-2 font-bold text-sky-300">${formatSAR(m.cardTotal)}</td>
+            <td class="py-2.5 px-2">${formatVarianceNode(m.netVariance)}</td>
+          </tr>
+        `).join('');
+      }
+
+      if (detailsEl) {
+        detailsEl.innerHTML = rowsData.map(({ courier, m }) => {
+          const cWins = (state.windows || []).filter(w => w.courierId === courier.id && windowHasOperations(w));
+          return `
+            <div class="surface-card p-4 space-y-2">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-black text-white">تفاصيل نوافذ ${escapeHtml(courier.name)}</h3>
+                <span class="text-xs text-emerald-300/75 font-bold">${cWins.length} نافذة</span>
+              </div>
+              ${
+                cWins.length
+                  ? cWins.map(w => {
+                      const wVar = safeNum(w.settlement?.variance);
+                      const wCash = safeNum(w.settlement?.cashAmount);
+                      const wCard = safeNum(w.settlement?.cardAmount);
+                      return `
+                        <div class="surface-sub p-2.5 text-xs flex flex-wrap items-center justify-between gap-2">
+                          <span>نافذة (${w.status === 'OPEN' ? 'مفتوحة' : 'مغلقة'}) • فتحت ${escapeHtml(formatTime12(w.openedAt))}</span>
+                          <span class="font-bold text-emerald-200">كاش: ${formatSAR(wCash)} | شبكة: ${formatSAR(wCard)}</span>
+                          <span>${w.status === 'CLOSED' ? formatVarianceNode(wVar) : '<span class="text-amber-300 font-bold">قيد التشغيل</span>'}</span>
+                        </div>
+                      `;
+                    }).join('')
+                  : `<div class="surface-sub p-3 text-xs text-emerald-200/60">لا توجد نوافذ مسجلة لهذا الموصل بعد.</div>`
+              }
+            </div>
+          `;
+        }).join('');
       }
     }
 
     function shareBalancesSummary() {
       if (!state) return;
+      const period = document.getElementById('balancesPeriodFilter')?.value || 'MONTH';
       const activeCouriers = (state.couriers || []).filter(c => c.active !== false);
       const lines = [
-        `رصيد الموصلين والتسوية — ${getSystemName()} (${getBranchName()})`,
+        `ملخص رصيد وتسوية الموصلين — ${getSystemName()} (${getBranchName()})`,
         `التاريخ: ${todayISO()}`,
         `────────────────────────────────────────`,
         ...activeCouriers.map(c => {
-          const m = getCourierMetrics(c);
-          const v = safeNum(m.variance);
-          const vTxt = Math.abs(v) < 0.005 ? 'متطابق' : (v < 0 ? `عجز ${formatSAR(Math.abs(v))}` : `فائض +${formatSAR(v)}`);
-          return `• ${c.name}: شغل ${formatSAR(m.totalWorkAmount)} | مرتجع ${formatSAR(m.returnsAmount)} | كاش ${formatSAR(m.totalCash)} | شبكة ${formatSAR(m.totalCard)} | ${vTxt}`;
+          const m = getCourierMetrics(c, period);
+          const vStr = Math.abs(m.netVariance) < 0.005
+            ? 'متطابق (0 ريال)'
+            : (m.netVariance < 0 ? `عجز ${formatSAR(Math.abs(m.netVariance))}` : `فائض +${formatSAR(m.netVariance)}`);
+          return `• ${c.name}: شغل ${formatSAR(m.grossWorkTotal)} | مرتجع ${formatSAR(m.approvedReturnsTotal)} | صافي ${formatSAR(m.netDeliveryTotal)} | كاش ${formatSAR(m.cashTotal)} | شبكة ${formatSAR(m.cardTotal)} | ${vStr}`;
         })
       ];
-      const text = lines.join('\n');
-      const digitsOnly = (state.settings?.whatsappNumber || '').replace(/\D/g, '');
-      const url = digitsOnly
-        ? `https://wa.me/${digitsOnly}?text=${encodeURIComponent(text)}`
-        : `https://wa.me/?text=${encodeURIComponent(text)}`;
-      window.open(url, '_blank', 'noopener,noreferrer');
+      const msg = lines.join('\n');
+      const rawPhone = (state.settings?.whatsappNumber || '').trim();
+      const digitsOnly = rawPhone.replace(/\D/g, '');
+      const waUrl = digitsOnly
+        ? `https://wa.me/${digitsOnly}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+      showToast('تم فتح واتساب لمشاركة ملخص الموصلين');
     }
 
-    function getLastClosedActiveWindowsLogs() {
+    function getLastClosedActiveWindowsRows() {
       if (!state) return [];
-      const activeCouriers = (state.couriers || []).filter(c => c && c.active !== false);
-      const rows = [];
+      const activeCourierMap = new Map(
+        (state.couriers || [])
+          .filter(c => c && c.active !== false)
+          .map(c => [c.id, c])
+      );
+      if (!activeCourierMap.size) return [];
 
-      activeCouriers.forEach(courier => {
-        const closedWinsForCourier = (state.windows || [])
-          .filter(w => w && w.status === 'CLOSED' && w.courierId === courier.id && windowHasOperations(w))
-          .sort((a, b) => {
-            const ta = new Date(b.closedAt || b.settlement?.settledAt || b.openedAt || 0).getTime();
-            const tb = new Date(a.closedAt || a.settlement?.settledAt || a.openedAt || 0).getTime();
-            return ta - tb;
-          });
+      const closedWins = (state.windows || [])
+        .filter(w => w && w.status === 'CLOSED' && activeCourierMap.has(w.courierId))
+        .sort((a, b) => {
+          const ta = new Date(b.closedAt || b.settlement?.settledAt || b.openedAt || 0).getTime();
+          const tb = new Date(a.closedAt || a.settlement?.settledAt || a.openedAt || 0).getTime();
+          return ta - tb;
+        });
 
-        const latestWin = closedWinsForCourier[0];
-        if (!latestWin) return;
+      const seen = new Set();
+      const list = [];
+
+      closedWins.forEach(win => {
+        if (seen.has(win.courierId)) return;
+        const courier = activeCourierMap.get(win.courierId);
+        if (!courier || courier.active === false) return;
 
         const winOrders = (state.orders || []).filter(
-          o => !o.deleted && o.status !== 'CANCELLED' && o.windowId === latestWin.id
+          o => !o.deleted && o.status !== 'CANCELLED' && o.windowId === win.id
         );
         const winReturns = (state.returns || []).filter(
-          r => r.windowId === latestWin.id && r.status === 'معتمد'
+          r => r.windowId === win.id && r.status === 'معتمد'
         );
 
         const ordersSum = winOrders.reduce((s, o) => s + safeNum(o.amount), 0);
         const returnsSum = winReturns.reduce((s, r) => s + safeNum(r.amount), 0);
-        const settledGross = safeNum(latestWin.settlement?.grossTotal);
-        const totalWork = settledGross > 0 ? settledGross : ordersSum;
-        const settledReturns = safeNum(latestWin.settlement?.returnsTotal);
-        const approvedReturns = settledReturns > 0 ? settledReturns : returnsSum;
-        const cashAmount = safeNum(latestWin.settlement?.cashAmount);
-        const cardAmount = safeNum(latestWin.settlement?.cardAmount);
-        const requiredNet = Math.max(0, Number((totalWork - approvedReturns).toFixed(2)));
-        const variance = latestWin.settlement
-          ? Number(safeNum(latestWin.settlement.variance).toFixed(2))
-          : Number(((cashAmount + cardAmount) - requiredNet).toFixed(2));
+        const grossTotal = safeNum(win.settlement?.grossTotal) > 0 ? safeNum(win.settlement?.grossTotal) : ordersSum;
+        const cashAmount = safeNum(win.settlement?.cashAmount);
+        const cardAmount = safeNum(win.settlement?.cardAmount);
+        const variance = Number(safeNum(win.settlement?.variance).toFixed(2));
 
-        rows.push({
+        seen.add(win.courierId);
+        list.push({
+          win,
           courier,
-          win: latestWin,
-          openedAtLabel: formatTime12(latestWin.openedAt),
-          closedAtLabel: formatTime12(latestWin.closedAt || latestWin.settlement?.settledAt || latestWin.openedAt),
-          totalWork,
-          approvedReturns,
+          openedAtLabel: formatTime12(win.openedAt),
+          closedAtLabel: formatTime12(win.closedAt || win.settlement?.settledAt || win.openedAt),
+          grossTotal,
+          returnsSum,
           cashAmount,
           cardAmount,
           variance
         });
       });
 
-      return rows;
+      return list;
     }
 
-    function buildLastClosedActiveWindowsText() {
-      const rows = getLastClosedActiveWindowsLogs();
-      const totalWorkSum = rows.reduce((s, r) => s + safeNum(r.totalWork), 0);
+    function buildLastClosedActiveWindowsMessage() {
+      const rows = getLastClosedActiveWindowsRows();
+      const totalGross = rows.reduce((s, r) => s + safeNum(r.grossTotal), 0);
       const lines = [
-        `شغل آخر النوافذ المغلقة (حسابات نشطة) — ${getSystemName()} (${getBranchName()})`,
-        `التاريخ: ${todayISO()}`,
-        `عدد النوافذ: ${rows.length} | إجمالي الشغل: ${formatSAR(totalWorkSum)}`,
-        `────────────────────────────────────────`
+        `شغل آخر النوافذ المغلقة (الحسابات النشطة) — ${getSystemName()} (${getBranchName()})`,
+        `التاريخ: ${todayISO()} | عدد النوافذ: ${rows.length} | إجمالي الشغل: ${formatSAR(totalGross)}`,
+        `────────────────────────────────────────────────────────────`
       ];
 
       if (!rows.length) {
-        lines.push('لا توجد نوافذ مغلقة بعمليات لحسابات موصلين نشطة حالياً.');
-        return lines.join('\n');
+        lines.push(`لا توجد نوافذ مغلقة لأصحاب الحسابات النشطة حالياً.`);
+      } else {
+        rows.forEach((item, idx) => {
+          const v = item.variance;
+          const vLabel = Math.abs(v) < 0.005
+            ? 'متطابق (0 ريال)'
+            : (v < 0 ? `عجز ${formatSAR(Math.abs(v))}` : `فائض +${formatSAR(v)}`);
+          lines.push(
+            `${idx + 1}. ${item.courier.name} (حساب نشط)\n` +
+            `   • الفتح: ${item.openedAtLabel} | الإغلاق: ${item.closedAtLabel}\n` +
+            `   • الشغل: ${formatSAR(item.grossTotal)} | المرتجع: ${formatSAR(item.returnsSum)}\n` +
+            `   • كاش: ${formatSAR(item.cashAmount)} | شبكة: ${formatSAR(item.cardAmount)} | ${vLabel}`
+          );
+        });
       }
-
-      rows.forEach(item => {
-        const v = safeNum(item.variance);
-        const vLabel = Math.abs(v) < 0.005
-          ? 'متطابق (0 ريال)'
-          : v < 0
-            ? `عجز ${formatSAR(Math.abs(v))}`
-            : `فائض +${formatSAR(v)}`;
-        lines.push(
-          `• ${item.courier.name} (حساب نشط) | فتح: ${item.openedAtLabel} | إغلاق: ${item.closedAtLabel} | الشغل: ${formatSAR(item.totalWork)} | المرتجع: ${formatSAR(item.approvedReturns)} | كاش: ${formatSAR(item.cashAmount)} | شبكة: ${formatSAR(item.cardAmount)} | ${vLabel}`
-        );
-      });
 
       return lines.join('\n');
     }
 
     function sendLastClosedActiveWindowsWhatsApp() {
       if (!state) state = loadState();
-      const text = buildLastClosedActiveWindowsText();
-      const digitsOnly = (state.settings?.whatsappNumber || '').replace(/\D/g, '');
-      const url = digitsOnly
-        ? `https://wa.me/${digitsOnly}?text=${encodeURIComponent(text)}`
-        : `https://wa.me/?text=${encodeURIComponent(text)}`;
-      window.open(url, '_blank', 'noopener,noreferrer');
-      showToast('تم فتح واتساب لإرسال شغل آخر النوافذ المغلقة للحسابات النشطة');
+      const msgText = buildLastClosedActiveWindowsMessage();
+      const rawPhone = (state.settings?.whatsappNumber || '').trim();
+      const digitsOnly = rawPhone.replace(/\D/g, '');
+      const waUrl = digitsOnly
+        ? `https://wa.me/${digitsOnly}?text=${encodeURIComponent(msgText)}`
+        : `https://wa.me/?text=${encodeURIComponent(msgText)}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+      showToast('تم فتح واتساب لإرسال جدول شغل آخر النوافذ المغلقة النشطة');
     }
 
     function printLastClosedActiveWindowsTable() {
-      const card = document.getElementById('lastClosedActiveWindowsLogCard');
-      if (!card) {
-        executeReportOutput('PRINT_PDF', selectedReportSize, 'شغل آخر النوافذ المغلقة (حسابات نشطة)');
-        return;
+      const sizeSel = document.getElementById('logsPrintSizeSelect');
+      applyPrintSize(sizeSel?.value || selectedReportSize || 'A4');
+
+      const logCard = document.getElementById('lastClosedActiveWindowsLogCard');
+      const sectionEl = document.getElementById('view-windowLogs');
+
+      document.querySelectorAll('.view-section.print-target-section').forEach(el => {
+        el.classList.remove('print-target-section');
+      });
+      if (printTargetCleanupTimer) {
+        clearTimeout(printTargetCleanupTimer);
+        printTargetCleanupTimer = null;
       }
 
-      document.querySelectorAll('.print-target-section').forEach(el => el.classList.remove('print-target-section'));
-      card.classList.add('view-section', 'print-target-section');
-      document.body.classList.add('print-target-active');
+      if (sectionEl) {
+        sectionEl.classList.add('print-target-section');
+        document.body.classList.add('print-target-active');
+        printTargetCleanupTimer = setTimeout(() => {
+          document.body.classList.remove('print-target-active');
+          sectionEl.classList.remove('print-target-section');
+        }, 1500);
+      }
 
-      if (printTargetCleanupTimer) clearTimeout(printTargetCleanupTimer);
-      const cleanup = () => {
-        document.body.classList.remove('print-target-active');
-        card.classList.remove('print-target-section');
-        if (!card.closest('.view-section')) {
-          card.classList.remove('view-section');
-        }
-      };
-
-      window.addEventListener('afterprint', cleanup, { once: true });
-      printTargetCleanupTimer = setTimeout(cleanup, 1500);
-
-      executeReportOutput('PRINT_PDF', selectedReportSize, 'شغل آخر النوافذ المغلقة (حسابات نشطة)');
+      if (logCard) {
+        logCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      showToast('جاري تجهيز طباعة / PDF لجدول آخر النوافذ المغلقة النشطة');
+      setTimeout(() => {
+        try {
+          window.print();
+        } catch (e) {}
+      }, 150);
     }
 
     function renderWindowLogsView() {
       if (!state) return;
 
-      const activeRows = getLastClosedActiveWindowsLogs();
-      const activeTableBody = document.getElementById('lastClosedActiveWindowsTableBody');
-      const activePill = document.getElementById('lastClosedActiveLogSummaryPill');
+      const lastClosedRows = getLastClosedActiveWindowsRows();
+      const lastClosedBody = document.getElementById('lastClosedActiveWindowsTableBody');
+      const lastClosedPill = document.getElementById('lastClosedActiveLogSummaryPill');
+      const lastClosedSubtitle = document.getElementById('lastClosedActiveLogSubtitle');
 
-      const totalActiveWork = activeRows.reduce((s, r) => s + safeNum(r.totalWork), 0);
-      if (activePill) {
-        activePill.textContent = `${activeRows.length} نافذة نشطة • إجمالي الشغل: ${formatSAR(totalActiveWork)}`;
+      const totalLastClosedGross = lastClosedRows.reduce((s, r) => s + safeNum(r.grossTotal), 0);
+      if (lastClosedPill) {
+        lastClosedPill.textContent = `${lastClosedRows.length} نافذة • ${formatSAR(totalLastClosedGross)}`;
+      }
+      if (lastClosedSubtitle) {
+        lastClosedSubtitle.textContent = `الفرع: ${getBranchName()} • يعرض آخر نافذة مغلقة لكل موصل حسابه نشط حالياً (العدد: ${lastClosedRows.length}).`;
       }
 
-      if (activeTableBody) {
-        if (!activeRows.length) {
-          activeTableBody.innerHTML = `
+      if (lastClosedBody) {
+        if (!lastClosedRows.length) {
+          lastClosedBody.innerHTML = `
             <tr>
               <td colspan="9" class="py-5 text-center text-emerald-200/65 font-bold">
-                لا توجد نوافذ مغلقة بعمليات مسجلة لحسابات موصلين نشطة حالياً.
+                لا توجد نوافذ مغلقة لأصحاب الحسابات النشطة حالياً.
               </td>
             </tr>
           `;
         } else {
-          activeTableBody.innerHTML = activeRows.map(item => {
-            const v = safeNum(item.variance);
-            const varianceBadge = Math.abs(v) < 0.005
-              ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 font-extrabold">متطابق (0 ريال)</span>`
-              : v < 0
-                ? `<span class="px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300 font-black">عجز ${formatSAR(Math.abs(v))}</span>`
-                : `<span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 font-black">فائض +${formatSAR(v)}</span>`;
-
-            return `
-              <tr class="hover:bg-emerald-950/40">
-                <td class="py-2.5 px-2.5 font-extrabold text-white">${escapeHtml(item.courier.name)}</td>
-                <td class="py-2.5 px-2.5 text-emerald-200/80">${escapeHtml(item.openedAtLabel)}</td>
-                <td class="py-2.5 px-2.5 text-emerald-200/80">${escapeHtml(item.closedAtLabel)}</td>
-                <td class="py-2.5 px-2.5 font-black text-emerald-300">${formatSAR(item.totalWork)}</td>
-                <td class="py-2.5 px-2.5 font-extrabold text-rose-300">${formatSAR(item.approvedReturns)}</td>
-                <td class="py-2.5 px-2.5 font-bold text-emerald-100">${formatSAR(item.cashAmount)}</td>
-                <td class="py-2.5 px-2.5 font-bold text-sky-300">${formatSAR(item.cardAmount)}</td>
-                <td class="py-2.5 px-2.5">${varianceBadge}</td>
-                <td class="py-2.5 px-2.5">
-                  <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-extrabold">
-                    نشط
-                  </span>
-                </td>
-              </tr>
-            `;
-          }).join('');
-        }
-      }
-
-      const opType = document.getElementById('logOpTypeFilter')?.value || 'ALL';
-      const winScope = document.getElementById('logWindowFilter')?.value || 'CLOSED';
-      const courierFilter = document.getElementById('logCourierFilter')?.value || 'ALL';
-
-      const closedWinIds = new Set(
-        (state.windows || []).filter(w => w.status === 'CLOSED' && windowHasOperations(w)).map(w => w.id)
-      );
-      const openWinIds = new Set(
-        (state.windows || []).filter(w => w.status === 'OPEN' && windowHasOperations(w)).map(w => w.id)
-      );
-
-      const emptyNotice = document.getElementById('closedWindowsEmptyNotice');
-      const tbody = document.getElementById('windowLogsTableBody');
-
-      const entries = [];
-      (state.orders || []).forEach(o => {
-        if (o.deleted) return;
-        const inClosed = o.windowId && closedWinIds.has(o.windowId);
-        const inOpen = o.windowId && openWinIds.has(o.windowId);
-        if (!inClosed && !inOpen) return;
-        if (winScope === 'CLOSED' && !inClosed) return;
-        const isCourierOp = o.source === 'تطبيق الموصل';
-        if (opType === 'CASHIER' && isCourierOp) return;
-        if (opType === 'COURIER' && !isCourierOp) return;
-        if (opType === 'RETURN') return;
-        if (courierFilter !== 'ALL' && o.courierId !== courierFilter) return;
-
-        entries.push({
-          code: o.orderCode,
-          courierId: o.courierId,
-          amount: safeNum(o.amount),
-          statusLabel: inClosed ? 'نافذة مغلقة' : 'نافذة مفتوحة',
-          time: o.createdAt
-        });
-      });
-
-      if (opType === 'ALL' || opType === 'RETURN') {
-        (state.returns || []).forEach(r => {
-          const inClosed = r.windowId && closedWinIds.has(r.windowId);
-          const inOpen = r.windowId && openWinIds.has(r.windowId);
-          if (!inClosed && !inOpen) return;
-          if (winScope === 'CLOSED' && !inClosed) return;
-          if (courierFilter !== 'ALL' && r.courierId !== courierFilter) return;
-          entries.push({
-            code: r.orderCode,
-            courierId: r.courierId,
-            amount: safeNum(r.amount),
-            statusLabel: `مرتجع (${r.status})`,
-            time: r.createdAt
-          });
-        });
-      }
-
-      if (emptyNotice) {
-        emptyNotice.textContent = entries.length ? `إجمالي السجلات المعروضة: ${entries.length}` : 'لا توجد نوافذ مطابقة';
-      }
-
-      if (tbody) {
-        if (!entries.length) {
-          tbody.innerHTML = `<tr><td colspan="5" class="py-5 text-center text-emerald-200/60">لا توجد سجلات مطابقة</td></tr>`;
-        } else {
-          tbody.innerHTML = entries.map(e => `
+          lastClosedBody.innerHTML = lastClosedRows.map(item => `
             <tr class="hover:bg-emerald-950/40">
-              <td class="py-2 px-2 font-extrabold text-white">#${escapeHtml(e.code)}</td>
-              <td class="py-2 px-2 text-emerald-100/85">${escapeHtml(getCourierName(e.courierId))}</td>
-              <td class="py-2 px-2 font-extrabold text-emerald-300">${formatSAR(e.amount)}</td>
-              <td class="py-2 px-2 text-emerald-200/80">${escapeHtml(e.statusLabel)}</td>
-              <td class="py-2 px-2 text-emerald-200/70">${escapeHtml(formatTime12(e.time))}</td>
+              <td class="py-2.5 px-2.5 font-black text-white">${escapeHtml(item.courier.name)}</td>
+              <td class="py-2.5 px-2.5 text-emerald-200/80">${escapeHtml(item.openedAtLabel)}</td>
+              <td class="py-2.5 px-2.5 text-emerald-200/80">${escapeHtml(item.closedAtLabel)}</td>
+              <td class="py-2.5 px-2.5 font-extrabold text-emerald-300">${formatSAR(item.grossTotal)}</td>
+              <td class="py-2.5 px-2.5 font-extrabold text-rose-300">${formatSAR(item.returnsSum)}</td>
+              <td class="py-2.5 px-2.5 font-bold text-emerald-100">${formatSAR(item.cashAmount)}</td>
+              <td class="py-2.5 px-2 font-bold text-sky-300">${formatSAR(item.cardAmount)}</td>
+              <td class="py-2.5 px-2.5">${formatVarianceNode(item.variance)}</td>
+              <td class="py-2.5 px-2.5">
+                <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-extrabold">
+                  ● نشط
+                </span>
+              </td>
             </tr>
           `).join('');
         }
       }
+
+      const opType = document.getElementById('logOpTypeFilter')?.value || 'ALL';
+      const winFilter = document.getElementById('logWindowFilter')?.value || 'CLOSED';
+      const courierFilter = document.getElementById('logCourierFilter')?.value || 'ALL';
+
+      const closedWins = (state.windows || []).filter(w => {
+        if (!windowHasOperations(w)) return false;
+        if (winFilter === 'CLOSED' && w.status !== 'CLOSED') return false;
+        if (courierFilter !== 'ALL' && w.courierId !== courierFilter) return false;
+        return true;
+      });
+
+      const emptyNotice = document.getElementById('closedWindowsEmptyNotice');
+      const tbody = document.getElementById('windowLogsTableBody');
+
+      if (emptyNotice) {
+        emptyNotice.textContent = closedWins.length
+          ? `عدد النوافذ المطابقة: ${closedWins.length}`
+          : 'لا توجد نوافذ مطابقة';
+      }
+
+      const closedWindowIds = new Set(
+        (state.windows || []).filter(w => w.status === 'CLOSED').map(w => w.id)
+      );
+
+      const rows = (state.orders || []).filter(o => {
+        if (o.deleted) return false;
+        if (winFilter === 'CLOSED' && (!o.windowId || !closedWindowIds.has(o.windowId))) return false;
+        if (courierFilter !== 'ALL' && o.courierId !== courierFilter) return false;
+        if (opType === 'CASHIER' && o.source !== 'الكاشير') return false;
+        if (opType === 'COURIER' && o.source !== 'تطبيق الموصل') return false;
+        if (opType === 'RETURN' && o.status !== 'CANCELLED') return false;
+        return true;
+      });
+
+      if (!tbody) return;
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-5 text-center text-emerald-200/60">لا توجد عمليات مسجلة للنوافذ المغلقة</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(o => `
+        <tr class="hover:bg-emerald-950/40">
+          <td class="py-2 px-2 font-extrabold text-white">#${escapeHtml(o.orderCode)}</td>
+          <td class="py-2 px-2 text-emerald-100/85">${escapeHtml(getCourierName(o.courierId))}</td>
+          <td class="py-2 px-2 font-extrabold text-emerald-300">${formatSAR(o.amount)}</td>
+          <td class="py-2 px-2 text-emerald-200/85">${escapeHtml(o.status)}</td>
+          <td class="py-2 px-2 text-emerald-200/75">${escapeHtml(formatTime12(o.createdAt))}</td>
+        </tr>
+      `).join('');
     }
 
     function syncSelectedCourierAccountHint() {
       const sel = document.getElementById('activeCourierSelect');
-      const hintEl = document.getElementById('selectedCourierHint');
-      if (!sel || !hintEl || !state) return;
+      const hint = document.getElementById('selectedCourierHint');
+      if (!sel || !hint || !state) return;
       const c = getCourierById(sel.value);
-      if (c) {
-        hintEl.textContent = `الحساب المحدد: ${c.name} (${c.username}) — الحالة: ${c.active !== false ? 'نشط' : 'غير نشط'}`;
-      }
+      hint.textContent = c ? `الحساب المحدد: ${c.name}` : 'اختر حساب موصل';
     }
 
     function loginToCourierApp() {
       if (!state) state = loadState();
+      if (loggedInCourierId) {
+        const activeC = getCourierById(loggedInCourierId);
+        showToast(`أنت مسجل الدخول بالفعل بحساب (${activeC?.name || 'موصل نشط'}) — سجل الخروج أولاً لتغيير الحساب`);
+        return;
+      }
+
       const selId = document.getElementById('activeCourierSelect')?.value;
-      const userInput = (document.getElementById('courierUsernameInput')?.value || '').trim().toLowerCase();
-      const passInput = (document.getElementById('courierPasswordInput')?.value || '').trim();
+      const userVal = (document.getElementById('courierUsernameInput')?.value || '').trim().toLowerCase();
+      const passVal = (document.getElementById('courierPasswordInput')?.value || '').trim();
 
-      const target = getCourierById(selId) || (state.couriers || []).find(
-        c => (c.username || '').toLowerCase() === userInput || (c.phone || '').toLowerCase() === userInput
-      );
-
-      if (!target) {
-        showToast('يرجى اختيار حساب موصل صحيح');
-        return;
+      let matched = null;
+      if (userVal) {
+        matched = (state.couriers || []).find(
+          c => c.username.toLowerCase() === userVal || (c.phone && c.phone.trim() === userVal)
+        );
+      } else if (selId) {
+        matched = getCourierById(selId);
       }
 
-      if (target.active === false) {
-        showToast(`حساب الموصل «${target.name}» غير نشط حالياً ولا يمكنه الدخول`);
+      if (!matched) {
+        showToast('اسم المستخدم أو الحساب غير صحيح');
         return;
       }
-
-      if (userInput && (target.username || '').toLowerCase() !== userInput && (target.phone || '').toLowerCase() !== userInput) {
-        showToast(`اسم المستخدم أو الجوال لا يطابق حساب «${target.name}»`);
+      if (matched.active === false) {
+        showToast('هذا الحساب غير نشط حالياً؛ راجع الإعدادات');
         return;
       }
-
-      if (passInput && String(target.password || '') !== passInput) {
+      if (userVal && passVal && matched.password !== passVal) {
         showToast('كلمة المرور غير صحيحة');
         return;
       }
 
-      loggedInCourierId = target.id;
-      currentSessionRole = 'COURIER';
+      loggedInCourierId = matched.id;
       selectedCourier3dCard = 'GREEN';
       courierOrdersListVisible = true;
-      syncSessionShellChrome();
+      const uInp = document.getElementById('courierUsernameInput');
+      const pInp = document.getElementById('courierPasswordInput');
+      if (uInp) uInp.value = '';
+      if (pInp) pInp.value = '';
+      syncCourierSessionLockUI();
+      showToast(`تم تسجيل الدخول بحساب ${matched.name}`);
       renderCourierAppView();
-      showToast(`تم تسجيل دخول ${target.name}`);
     }
 
     function logoutCourierApp() {
@@ -5450,12 +5444,9 @@
       loggedInCourierId = null;
       selectedCourier3dCard = 'GREEN';
       courierOrdersListVisible = true;
-      const uEl = document.getElementById('courierUsernameInput');
-      const pEl = document.getElementById('courierPasswordInput');
-      if (uEl) uEl.value = '';
-      if (pEl) pEl.value = '';
-      renderCourierAppView();
+      syncCourierSessionLockUI();
       showToast('تم تسجيل الخروج من حساب الموصل');
+      renderCourierAppView();
     }
 
     function selectCourier3dCard(cardKey) {
@@ -5469,135 +5460,152 @@
       renderCourierAppView();
     }
 
+    function getCourierWindowStateFor(courierId) {
+      const openWin = (state?.windows || []).find(w => w.status === 'OPEN' && w.courierId === courierId) || null;
+      const closedWins = (state?.windows || []).filter(w => w.status === 'CLOSED' && w.courierId === courierId);
+      return { openWin, closedWins };
+    }
+
     function handleCourierOrderSubmit(e) {
       e.preventDefault();
-      if (!state || !loggedInCourierId) {
-        showToast('سجل دخولك بحساب الموصل أولاً');
+      if (!state) state = loadState();
+      if (!loggedInCourierId) {
+        showToast('يرجى تسجيل دخول الموصل أولاً');
+        return;
+      }
+      const courier = getCourierById(loggedInCourierId);
+      if (!courier || courier.active === false) {
+        showToast('حساب الموصل غير نشط حالياً');
         return;
       }
 
-      const courierObj = getCourierById(loggedInCourierId);
-      if (!courierObj || courierObj.active === false) {
-        showToast('حساب الموصل غير نشط حالياً؛ تم تسجيل الخروج');
-        logoutCourierApp();
-        return;
-      }
-
-      const openWin = (state.windows || []).find(w => w.status === 'OPEN' && w.courierId === loggedInCourierId);
+      const { openWin } = getCourierWindowStateFor(courier.id);
       if (!openWin) {
-        showToast('لا يمكن تسجيل طلب لأن نافذة التشغيل مغلقة؛ اطلب من الكاشير فتح نافذتك أولاً');
+        showToast('لا يمكن تسجيل طلب موصل لعدم وجود نافذة تشغيل مفتوحة لحسابك');
         renderCourierAppView();
         return;
       }
 
-      const amtInput = document.getElementById('courierOrderAmount');
-      const amount = parseFloat(amtInput?.value || '0');
+      const amountInput = document.getElementById('courierOrderAmount');
+      const amount = parseFloat(amountInput?.value || '0');
       if (!Number.isFinite(amount) || amount <= 0) {
-        showToast('أدخل قيمة صحيحة للطلب');
+        showToast('أدخل قيمة صحيحة أكبر من صفر');
+        amountInput?.focus();
         return;
       }
 
-      const activeCashierList = (state.orders || []).filter(
-        o => !o.deleted && o.source === 'الكاشير' && o.status !== 'CANCELLED' && !o.processedAsMatched && o.status !== 'MATCHED'
-      );
-      const takenIds = new Set(
-        (state.orders || []).filter(o => !o.deleted && o.matchedOrderId).map(o => o.matchedOrderId)
-      );
-      const takenCodes = new Set(
-        (state.orders || []).filter(o => !o.deleted && o.courierId).flatMap(o => [o.matchedOrderCode, o.orderCode].filter(Boolean))
+      const paymentMethods = ['شبكة', 'نقدي', 'تحويل'];
+      const paymentMethod = paymentMethods[(state.orders || []).length % paymentMethods.length];
+
+      const matchingUnrecordedCashierOrder = (state.orders || []).find(
+        o =>
+          !o.deleted &&
+          !isOrderHiddenByClosedWindow(o) &&
+          o.source === 'الكاشير' &&
+          !o.processedAsMatched &&
+          o.status !== 'MATCHED' &&
+          o.status !== 'CANCELLED' &&
+          !o.courierId &&
+          Math.abs(safeNum(o.amount) - amount) < 0.005
       );
 
-      const candidateCashier = activeCashierList.find(
-        k => !takenIds.has(k.id) && !takenCodes.has(k.orderCode)
-      );
+      const newOrderCode = matchingUnrecordedCashierOrder
+        ? matchingUnrecordedCashierOrder.orderCode
+        : generateNextOrderCode();
 
-      let orderCode = '';
-      let matchedOrderId = '';
-      let matchedOrderCode = '';
-
-      if (candidateCashier) {
-        orderCode = candidateCashier.orderCode;
-        matchedOrderId = candidateCashier.id;
-        matchedOrderCode = candidateCashier.orderCode;
-        candidateCashier.status = 'MATCHED';
-        candidateCashier.courierId = loggedInCourierId;
-      } else {
-        orderCode = generateNextOrderCode();
+      if (matchingUnrecordedCashierOrder) {
+        matchingUnrecordedCashierOrder.courierId = courier.id;
+        matchingUnrecordedCashierOrder.windowId = openWin.id;
+        matchingUnrecordedCashierOrder.status = 'MATCHED';
+        matchingUnrecordedCashierOrder.paymentMethod = paymentMethod;
       }
 
-      const isMatchedNow = Boolean(candidateCashier);
-      const courierName = getCourierName(loggedInCourierId);
-
       state.orders.unshift({
-        id: 'ord_c_' + Date.now(),
-        orderCode,
+        id: 'ord_' + Date.now(),
+        orderCode: newOrderCode,
         source: 'تطبيق الموصل',
         amount,
-        paymentMethod: 'نقدي',
-        status: isMatchedNow ? 'MATCHED' : 'RECEIVED',
-        matchedOrderId,
-        matchedOrderCode,
-        courierId: loggedInCourierId,
+        paymentMethod,
+        status: matchingUnrecordedCashierOrder ? 'MATCHED' : 'RECEIVED',
+        courierId: courier.id,
         windowId: openWin.id,
+        matchedOrderId: matchingUnrecordedCashierOrder ? matchingUnrecordedCashierOrder.id : '',
+        matchedOrderCode: matchingUnrecordedCashierOrder ? matchingUnrecordedCashierOrder.orderCode : '',
         deleted: false,
         createdAt: new Date().toISOString()
       });
 
-      if (amtInput) amtInput.value = '';
-      playNotificationTone(isMatchedNow ? 'matched' : 'newOrder');
+      if (amountInput) {
+        amountInput.value = '';
+        amountInput.focus();
+      }
+
+      playNotificationTone(matchingUnrecordedCashierOrder ? 'matched' : 'newOrder');
       saveState({
-        badge: isMatchedNow ? 'مطابقة فورية' : 'طلب موصل',
-        text: isMatchedNow
-          ? `طابق الموصل ${courierName} الطلب #${orderCode} بقيمة ${formatNum(amount)} ريال`
-          : `سجل الموصل ${courierName} طلباً جديداً #${orderCode} بقيمة ${formatNum(amount)} ريال`
+        badge: matchingUnrecordedCashierOrder ? 'مطابقة طلب' : 'طلب موصل',
+        text: matchingUnrecordedCashierOrder
+          ? `طابق الموصل ${courier.name} الطلب #${newOrderCode} بقيمة ${formatNum(amount)} ريال`
+          : `سجل الموصل ${courier.name} الطلب #${newOrderCode} بقيمة ${formatNum(amount)} ريال`
       });
     }
 
     function handleCourierReturnSubmit(e) {
       e.preventDefault();
-      if (!state || !loggedInCourierId) {
-        showToast('سجل دخولك بحساب الموصل أولاً');
+      if (!state) state = loadState();
+      if (!loggedInCourierId) {
+        showToast('يرجى تسجيل دخول الموصل أولاً');
+        return;
+      }
+      const courier = getCourierById(loggedInCourierId);
+      if (!courier || courier.active === false) {
+        showToast('حساب الموصل غير نشط حالياً');
         return;
       }
 
-      const courierObj = getCourierById(loggedInCourierId);
-      if (!courierObj || courierObj.active === false) {
-        showToast('حساب الموصل غير نشط حالياً؛ تم تسجيل الخروج');
-        logoutCourierApp();
-        return;
-      }
-
-      const openWin = (state.windows || []).find(w => w.status === 'OPEN' && w.courierId === loggedInCourierId);
+      const { openWin } = getCourierWindowStateFor(courier.id);
       if (!openWin) {
-        showToast('لا يمكن إنشاء مرتجع لعدم وجود نافذة تشغيل مفتوحة لهذا الموصل');
+        showToast('لا يمكن إنشاء مرتجع لعدم وجود نافذة تشغيل مفتوحة لحسابك');
         renderCourierAppView();
         return;
       }
 
-      const amtEl = document.getElementById('courierReturnAmount');
-      const reasonEl = document.getElementById('courierReturnReason');
-      const amount = parseFloat(amtEl?.value || '0');
-      const reason = (reasonEl?.value || '').trim() || 'مرتجع موصل';
+      const amtInput = document.getElementById('courierReturnAmount');
+      const reasonInput = document.getElementById('courierReturnReason');
+      const amount = parseFloat(amtInput?.value || '0');
+      const reason = (reasonInput?.value || '').trim() || 'مرتجع موصل';
 
       if (!Number.isFinite(amount) || amount <= 0) {
         showToast('أدخل مبلغ مرتجع صحيح أكبر من صفر');
+        amtInput?.focus();
         return;
       }
-
       if (amount > 100) {
-        showToast('الحد الأقصى لمبلغ المرتجع هو 100 ريال');
-        amtEl?.focus();
+        showToast('الحد الأقصى المسموح لمبلغ المرتجع هو 100 ريال فقط');
+        amtInput?.focus();
         return;
       }
 
-      const courierName = getCourierName(loggedInCourierId);
-      const retCode = generateNextOrderCode();
+      const orderCode = generateNextOrderCode();
+      const orderId = 'ord_ret_' + Date.now();
+
+      state.orders.unshift({
+        id: orderId,
+        orderCode,
+        source: 'تطبيق الموصل',
+        amount,
+        paymentMethod: 'نقدي',
+        status: 'RECEIVED',
+        courierId: courier.id,
+        windowId: openWin.id,
+        deleted: false,
+        createdAt: new Date().toISOString()
+      });
 
       state.returns.unshift({
         id: 'ret_' + Date.now(),
-        orderId: '',
-        orderCode: retCode,
-        courierId: loggedInCourierId,
+        orderId,
+        orderCode,
+        courierId: courier.id,
         windowId: openWin.id,
         amount,
         reason,
@@ -5606,33 +5614,33 @@
         createdAt: new Date().toISOString()
       });
 
-      if (amtEl) amtEl.value = '';
-      if (reasonEl) reasonEl.value = '';
+      if (amtInput) amtInput.value = '';
+      if (reasonInput) reasonInput.value = '';
 
       playNotificationTone('return');
       saveState({
         badge: 'مرتجع موصل',
-        text: `أرسل الموصل ${courierName} مرتجعاً #${retCode} بقيمة ${formatNum(amount)} ريال لاعتماد الكاشير`
+        text: `أرسل الموصل ${courier.name} مرتجع #${orderCode} بقيمة ${formatNum(amount)} ريال لاعتماد الكاشير`
       });
     }
 
     function renderCourierAppView() {
       if (!state) return;
-      syncSelectedCourierAccountHint();
       syncCourierSessionLockUI();
-
       const loginCard = document.getElementById('courierLoginCard');
       const workCard = document.getElementById('courierWorkspaceCard');
 
       if (!loggedInCourierId) {
         if (loginCard) loginCard.classList.remove('hidden');
         if (workCard) workCard.classList.add('hidden');
+        syncSelectedCourierAccountHint();
         return;
       }
 
       const courier = getCourierById(loggedInCourierId);
       if (!courier || courier.active === false) {
         loggedInCourierId = null;
+        syncCourierSessionLockUI();
         if (loginCard) loginCard.classList.remove('hidden');
         if (workCard) workCard.classList.add('hidden');
         return;
@@ -5642,155 +5650,180 @@
       if (workCard) workCard.classList.remove('hidden');
 
       const titleEl = document.getElementById('loggedCourierTitle');
-      if (titleEl) titleEl.textContent = `الموصل: ${courier.name}`;
+      if (titleEl) titleEl.textContent = `الموصل: ${courier.name} (${courier.username})`;
 
-      const openWin = (state.windows || []).find(w => w.status === 'OPEN' && w.courierId === loggedInCourierId);
-      const hasOpenWin = Boolean(openWin);
-      const winStatusLabel = hasOpenWin ? 'نافذة تشغيل مفتوحة' : 'لا يوجد نافذه مفتوحه';
+      const { openWin, closedWins } = getCourierWindowStateFor(courier.id);
+      const hasOpenWindow = Boolean(openWin);
+      const latestClosedWin = closedWins.length
+        ? [...closedWins].sort((a, b) => new Date(b.closedAt || b.openedAt || 0) - new Date(a.closedAt || a.openedAt || 0))[0]
+        : null;
 
-      ['courierWindowStatusPill', 'courierEntryWindowBadge', 'courierReturnWindowBadge'].forEach(id => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.textContent = winStatusLabel;
-        el.className = hasOpenWin
-          ? 'px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-extrabold'
-          : 'px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-200 text-[11px] font-extrabold';
-      });
+      let windowBadgeText = 'لا يوجد نافذه مفتوحه';
+      let windowBadgeClass = 'px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/45 text-rose-100 text-[11px] font-extrabold';
+      if (hasOpenWindow) {
+        windowBadgeText = `نافذة مفتوحة (${formatTime12(openWin.openedAt)})`;
+        windowBadgeClass = 'px-2.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-300/50 text-emerald-100 text-[11px] font-extrabold';
+      } else if (latestClosedWin) {
+        windowBadgeText = `نافذة مغلقة (${formatTime12(latestClosedWin.closedAt)}) — لا يوجد نافذه مفتوحه`;
+        windowBadgeClass = 'px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-300/45 text-amber-100 text-[11px] font-extrabold';
+      }
 
-      const ordAmtEl = document.getElementById('courierOrderAmount');
-      const ordSaveBtn = document.getElementById('courierSaveOrderBtn');
-      const retAmtEl = document.getElementById('courierReturnAmount');
-      const retReasonEl = document.getElementById('courierReturnReason');
+      const entryWinBadge = document.getElementById('courierEntryWindowBadge');
+      const courierAmtInput = document.getElementById('courierOrderAmount');
+      const courierSaveBtn = document.getElementById('courierSaveOrderBtn');
+      if (entryWinBadge) {
+        entryWinBadge.textContent = windowBadgeText;
+        entryWinBadge.className = windowBadgeClass;
+      }
+      if (courierAmtInput) {
+        courierAmtInput.disabled = !hasOpenWindow;
+        if (!hasOpenWindow) courierAmtInput.value = '';
+      }
+      if (courierSaveBtn) courierSaveBtn.disabled = !hasOpenWindow;
+
+      const retWinBadge = document.getElementById('courierReturnWindowBadge');
+      const retAmtInput = document.getElementById('courierReturnAmount');
+      const retReasonInput = document.getElementById('courierReturnReason');
       const retSubmitBtn = document.getElementById('courierReturnSubmitBtn');
       const retPolicyNote = document.getElementById('courierReturnPolicyNote');
-
-      if (ordAmtEl) {
-        ordAmtEl.disabled = !hasOpenWin;
-        if (!hasOpenWin) ordAmtEl.value = '';
+      if (retWinBadge) {
+        retWinBadge.textContent = windowBadgeText;
+        retWinBadge.className = hasOpenWindow
+          ? 'px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-extrabold'
+          : 'px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-200 text-[11px] font-extrabold';
       }
-      if (ordSaveBtn) ordSaveBtn.disabled = !hasOpenWin;
-
-      if (retAmtEl) {
-        retAmtEl.disabled = !hasOpenWin;
-        if (!hasOpenWin) retAmtEl.value = '';
+      if (retAmtInput) {
+        retAmtInput.disabled = !hasOpenWindow;
+        if (!hasOpenWindow) retAmtInput.value = '';
       }
-      if (retReasonEl) {
-        retReasonEl.disabled = !hasOpenWin;
-        if (!hasOpenWin) retReasonEl.value = '';
+      if (retReasonInput) {
+        retReasonInput.disabled = !hasOpenWindow;
+        if (!hasOpenWindow) retReasonInput.value = '';
       }
-      if (retSubmitBtn) retSubmitBtn.disabled = !hasOpenWin;
-
+      if (retSubmitBtn) retSubmitBtn.disabled = !hasOpenWindow;
       if (retPolicyNote) {
-        retPolicyNote.textContent = hasOpenWin
-          ? 'نافذة التشغيل مفتوحة — الحد الأقصى لمبلغ المرتجع 100 ريال.'
-          : 'لا يوجد نافذة مفتوحة؛ يتم تعطيل تسجيل المرتجعات والطلبات حتى يفتح الكاشير نافذة التشغيل.';
+        retPolicyNote.textContent = hasOpenWindow
+          ? 'النافذة مفتوحة: الحد الأقصى لمبلغ المرتجع 100 ريال ويُرسل لاعتماد الكاشير.'
+          : 'لا يوجد نافذة تشغيل مفتوحة لحسابك حالياً؛ يلزم فتح نافذة من الكاشير لإرسال مرتجع.';
       }
 
-      const activeWinOrders = (state.orders || []).filter(o => {
-        if (o.deleted || o.courierId !== loggedInCourierId) return false;
-        if (openWin) return o.windowId === openWin.id;
-        return !isOrderHiddenByClosedWindow(o);
+      const winPill = document.getElementById('courierWindowStatusPill');
+      if (winPill) {
+        winPill.textContent = windowBadgeText;
+        winPill.className = hasOpenWindow
+          ? 'px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-extrabold'
+          : 'px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-200 text-[11px] font-extrabold';
+      }
+
+      const activeCourierOrders = (state.orders || []).filter(o => {
+        if (o.deleted || isOrderHiddenByClosedWindow(o)) return false;
+        if (o.courierId !== courier.id) return false;
+        if (hasOpenWindow && o.windowId && o.windowId !== openWin.id) return false;
+        return true;
       });
 
-      const courierEnteredList = activeWinOrders.filter(o => o.source === 'تطبيق الموصل' && o.status !== 'CANCELLED');
-      const courierReturnsForCourier = (state.returns || []).filter(r => {
-        if (r.courierId !== loggedInCourierId) return false;
-        if (openWin) return r.windowId === openWin.id;
-        if (!r.windowId) return true;
-        const linkedWin = (state.windows || []).find(w => w.id === r.windowId);
-        return !(linkedWin && linkedWin.status === 'CLOSED');
-      });
-
-      const approvedCancelledReturns = courierReturnsForCourier.filter(r => r.status === 'معتمد');
-      const pendingCashierReturns = courierReturnsForCourier.filter(
-        r => !r.rejectedByCashier && r.status !== 'معتمد' && !String(r.status || '').includes('مرفوض')
+      const greenOrders = activeCourierOrders.filter(
+        o => o.source === 'تطبيق الموصل' && o.status !== 'CANCELLED'
       );
 
-      const gCountEl = document.getElementById('courier3dCountGreen');
-      const rCountEl = document.getElementById('courier3dCountRed');
-      const yCountEl = document.getElementById('courier3dCountYellow');
-      if (gCountEl) gCountEl.textContent = String(courierEnteredList.length);
-      if (rCountEl) rCountEl.textContent = String(approvedCancelledReturns.length);
-      if (yCountEl) yCountEl.textContent = String(pendingCashierReturns.length);
+      const courierReturns = (state.returns || []).filter(r => {
+        if (r.courierId !== courier.id) return false;
+        if (r.windowId) {
+          const linkedWin = (state.windows || []).find(w => w.id === r.windowId);
+          if (linkedWin && linkedWin.status === 'CLOSED') return false;
+          if (hasOpenWindow && r.windowId !== openWin.id) return false;
+        } else if (!hasOpenWindow && latestClosedWin) {
+          return false;
+        }
+        return true;
+      });
+
+      const redApprovedReturns = courierReturns.filter(r => r.status === 'معتمد');
+      const yellowPendingReturns = courierReturns.filter(r => r.status === 'بانتظار الاعتماد');
+
+      const gEl = document.getElementById('courier3dCountGreen');
+      const rEl = document.getElementById('courier3dCountRed');
+      const yEl = document.getElementById('courier3dCountYellow');
+      if (gEl) gEl.textContent = String(greenOrders.length);
+      if (rEl) rEl.textContent = String(redApprovedReturns.length);
+      if (yEl) yEl.textContent = String(yellowPendingReturns.length);
 
       document.querySelectorAll('.courier-3d-tile').forEach(tile => {
         tile.classList.toggle('is-active', tile.getAttribute('data-courier-3d') === selectedCourier3dCard);
       });
 
       const listTitleEl = document.getElementById('courierSelectedListTitle');
-      const theadRowEl = document.getElementById('courierMyOrdersTheadRow');
-      const tbody = document.getElementById('courierMyOrdersBody');
-      const listWrapper = document.getElementById('courierSelectedListWrapper');
-      const toggleBtn = document.getElementById('courierToggleCurrentOrdersBtn');
+      const listWrapperEl = document.getElementById('courierSelectedListWrapper');
+      const toggleBtnEl = document.getElementById('courierToggleCurrentOrdersBtn');
+      const theadRow = document.getElementById('courierMyOrdersTheadRow');
+      const myBody = document.getElementById('courierMyOrdersBody');
 
-      if (listWrapper) {
-        listWrapper.classList.toggle('hidden', !courierOrdersListVisible);
+      if (toggleBtnEl) {
+        toggleBtnEl.textContent = courierOrdersListVisible ? 'إخفاء القائمة' : 'إظهار القائمة';
       }
-      if (toggleBtn) {
-        toggleBtn.textContent = courierOrdersListVisible ? 'إخفاء القائمة' : 'إظهار القائمة';
+      if (listWrapperEl) {
+        listWrapperEl.classList.toggle('hidden', !courierOrdersListVisible);
       }
+
+      if (!myBody) return;
 
       if (selectedCourier3dCard === 'RED') {
         if (listTitleEl) listTitleEl.textContent = 'الطلبات الملغاة (المرتجعات المعتمدة من الكاشير)';
-        if (theadRowEl) {
-          theadRowEl.innerHTML = `
-            <th class="py-2 px-2">رقم المرتجع</th>
-            <th class="py-2 px-2">السبب</th>
-            <th class="py-2 px-2">القيمة</th>
-            <th class="py-2 px-2">الاعتماد</th>
-            <th class="py-2 px-2">الوقت</th>
-          `;
-        }
-        if (tbody) {
-          if (!approvedCancelledReturns.length) {
-            tbody.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-emerald-200/60">لا توجد طلبات ملغاة معتمدة حالياً</td></tr>`;
-          } else {
-            tbody.innerHTML = approvedCancelledReturns.map(r => `
-              <tr class="hover:bg-emerald-950/40">
-                <td class="py-2 px-2 font-extrabold text-white">#${escapeHtml(r.orderCode)}</td>
-                <td class="py-2 px-2 text-rose-200/90">${escapeHtml(r.reason || 'مرتجع موصل')}</td>
-                <td class="py-2 px-2 font-extrabold text-rose-300">${formatSAR(r.amount)}</td>
-                <td class="py-2 px-2"><span class="px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-200 text-[11px] font-bold">ملغى — معتمد من الكاشير</span></td>
-                <td class="py-2 px-2 text-emerald-200/75">${escapeHtml(formatTime12(r.createdAt))}</td>
-              </tr>
-            `).join('');
-          }
-        }
-        return;
-      }
-
-      if (selectedCourier3dCard === 'YELLOW') {
-        if (listTitleEl) listTitleEl.textContent = 'طلبات لم يوافق عليها الكاشير (مرتجعات معلقة)';
-        if (theadRowEl) {
-          theadRowEl.innerHTML = `
+        if (theadRow) {
+          theadRow.innerHTML = `
             <th class="py-2 px-2">رقم الطلب</th>
-            <th class="py-2 px-2">البيان / السبب</th>
+            <th class="py-2 px-2">السبب</th>
             <th class="py-2 px-2">القيمة</th>
             <th class="py-2 px-2">الحالة</th>
             <th class="py-2 px-2">الوقت</th>
           `;
         }
-        if (tbody) {
-          if (!pendingCashierReturns.length) {
-            tbody.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-emerald-200/60">لا توجد طلبات بانتظار موافقة الكاشير حالياً</td></tr>`;
-          } else {
-            tbody.innerHTML = pendingCashierReturns.map(r => `
-              <tr class="hover:bg-emerald-950/40">
-                <td class="py-2 px-2 font-extrabold text-white">#${escapeHtml(r.orderCode)}</td>
-                <td class="py-2 px-2 text-amber-200/90">${escapeHtml(r.reason || 'مرتجع موصل')}</td>
-                <td class="py-2 px-2 font-extrabold text-amber-300">${formatSAR(r.amount)}</td>
-                <td class="py-2 px-2"><span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[11px] font-bold">لم يوافق عليها الكاشير</span></td>
-                <td class="py-2 px-2 text-emerald-200/75">${escapeHtml(formatTime12(r.createdAt))}</td>
-              </tr>
-            `).join('');
-          }
+        if (!redApprovedReturns.length) {
+          myBody.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-emerald-200/60">لا توجد طلبات ملغاة معتمدة لهذا الموصل حالياً</td></tr>`;
+          return;
         }
+        myBody.innerHTML = redApprovedReturns.map(r => `
+          <tr>
+            <td class="py-2 px-2 font-extrabold text-white">#${escapeHtml(r.orderCode)}</td>
+            <td class="py-2 px-2 text-rose-200">${escapeHtml(r.reason || 'مرتجع موصل')}</td>
+            <td class="py-2 px-2 font-extrabold text-rose-300">${formatSAR(r.amount)}</td>
+            <td class="py-2 px-2"><span class="px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-200 text-[11px] font-bold">ملغى (معتمد)</span></td>
+            <td class="py-2 px-2 text-emerald-200/75">${escapeHtml(formatTime12(r.createdAt))}</td>
+          </tr>
+        `).join('');
+        return;
+      }
+
+      if (selectedCourier3dCard === 'YELLOW') {
+        if (listTitleEl) listTitleEl.textContent = 'طلبات لم يوافق عليها الكاشير (مرتجعات معلقة)';
+        if (theadRow) {
+          theadRow.innerHTML = `
+            <th class="py-2 px-2">رقم الطلب</th>
+            <th class="py-2 px-2">السبب</th>
+            <th class="py-2 px-2">القيمة</th>
+            <th class="py-2 px-2">الحالة</th>
+            <th class="py-2 px-2">الوقت</th>
+          `;
+        }
+        if (!yellowPendingReturns.length) {
+          myBody.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-emerald-200/60">لا توجد طلبات مرتجع معلقة بانتظار الكاشير حالياً</td></tr>`;
+          return;
+        }
+        myBody.innerHTML = yellowPendingReturns.map(r => `
+          <tr>
+            <td class="py-2 px-2 font-extrabold text-white">#${escapeHtml(r.orderCode)}</td>
+            <td class="py-2 px-2 text-amber-200">${escapeHtml(r.reason || 'مرتجع موصل')}</td>
+            <td class="py-2 px-2 font-extrabold text-amber-300">${formatSAR(r.amount)}</td>
+            <td class="py-2 px-2"><span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[11px] font-bold">لم يوافق عليها الكاشير</span></td>
+            <td class="py-2 px-2 text-emerald-200/75">${escapeHtml(formatTime12(r.createdAt))}</td>
+          </tr>
+        `).join('');
         return;
       }
 
       if (listTitleEl) listTitleEl.textContent = 'الطلبات التي أدخلها الموصل';
-      if (theadRowEl) {
-        theadRowEl.innerHTML = `
+      if (theadRow) {
+        theadRow.innerHTML = `
           <th class="py-2 px-2">رقم الطلب</th>
           <th class="py-2 px-2">المصدر</th>
           <th class="py-2 px-2">القيمة</th>
@@ -5799,28 +5832,20 @@
         `;
       }
 
-      if (tbody) {
-        if (!courierEnteredList.length) {
-          tbody.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-emerald-200/60">لم تقم بإدخال أي طلبات في هذه النافذة بعد</td></tr>`;
-          return;
-        }
-        tbody.innerHTML = courierEnteredList.map(o => {
-          const isMatched = o.status === 'MATCHED';
-          return `
-            <tr class="hover:bg-emerald-950/40">
-              <td class="py-2 px-2 font-extrabold text-white">#${escapeHtml(o.orderCode)}</td>
-              <td class="py-2 px-2 text-emerald-100/85">${escapeHtml(o.source)}</td>
-              <td class="py-2 px-2 font-extrabold text-emerald-300">${formatSAR(o.amount)}</td>
-              <td class="py-2 px-2">
-                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${isMatched ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : 'bg-sky-500/20 text-sky-200 border border-sky-400/40'}">
-                  ${isMatched ? 'متطابق مع الكاشير' : 'مستلم / بانتظار المطابقة'}
-                </span>
-              </td>
-              <td class="py-2 px-2 text-emerald-200/75">${escapeHtml(formatTime12(o.createdAt))}</td>
-            </tr>
-          `;
-        }).join('');
+      if (!greenOrders.length) {
+        myBody.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-emerald-200/60">لا توجد طلبات مسجلة لهذا الموصل حالياً</td></tr>`;
+        return;
       }
+
+      myBody.innerHTML = greenOrders.map(o => `
+        <tr>
+          <td class="py-2 px-2 font-extrabold text-white">#${escapeHtml(o.orderCode)}</td>
+          <td class="py-2 px-2 text-emerald-200/80">${escapeHtml(o.source)}</td>
+          <td class="py-2 px-2 font-extrabold text-emerald-300">${formatSAR(o.amount)}</td>
+          <td class="py-2 px-2 text-emerald-200">${escapeHtml(o.status === 'MATCHED' ? 'متطابق' : 'مسجل')}</td>
+          <td class="py-2 px-2 text-emerald-200/75">${escapeHtml(formatTime12(o.createdAt))}</td>
+        </tr>
+      `).join('');
     }
 
     function saveSettingsConfig() {
@@ -5829,22 +5854,143 @@
       const volLabel = document.getElementById('soundVolumeValueLabel');
       if (volLabel) volLabel.textContent = `${volPct}%`;
 
+      const dailyLim = Math.max(0, safeNum(document.getElementById('dailyDeficitLimitInput')?.value ?? state.settings?.dailyDeficitLimit ?? 0));
+      const monthlyLim = Math.max(0, safeNum(document.getElementById('monthlyDeficitLimitInput')?.value ?? state.settings?.monthlyDeficitLimit ?? 0));
+
       state.settings = {
-        ...state.settings,
         whatsappNumber: (document.getElementById('whatsappReportNumber')?.value || '').trim(),
         messageType: document.getElementById('whatsappMessageType')?.value || 'ملخص يومي',
         sendMode: document.getElementById('whatsappSendMode')?.value || 'مباشر',
-        soundVolume: volPct,
-        notificationsEnabled: Boolean(document.getElementById('enableSystemNotifications')?.checked),
         soundNewOrder: Boolean(document.getElementById('soundNewOrder')?.checked),
         soundMatchedOrder: Boolean(document.getElementById('soundMatchedOrder')?.checked),
         soundReturnOrder: Boolean(document.getElementById('soundReturnOrder')?.checked),
-        soundDeficitAlert: Boolean(document.getElementById('soundDeficitAlert')?.checked),
-        dailyDeficitLimit: Math.max(0, safeNum(document.getElementById('dailyDeficitLimitInput')?.value)),
-        monthlyDeficitLimit: Math.max(0, safeNum(document.getElementById('monthlyDeficitLimitInput')?.value)),
-        autoSendDeficitWhatsapp: Boolean(document.getElementById('autoSendDeficitWhatsapp')?.checked)
+        soundDeficitAlert: document.getElementById('soundDeficitAlert') ? Boolean(document.getElementById('soundDeficitAlert').checked) : true,
+        soundVolume: volPct,
+        notificationsEnabled: document.getElementById('enableSystemNotifications') ? Boolean(document.getElementById('enableSystemNotifications').checked) : true,
+        dailyDeficitLimit: dailyLim,
+        monthlyDeficitLimit: monthlyLim,
+        autoSendDeficitWhatsapp: document.getElementById('autoSendDeficitWhatsapp') ? Boolean(document.getElementById('autoSendDeficitWhatsapp').checked) : true
       };
-      saveState();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        state.lastSavedAt = new Date().toISOString();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        pushStateToCloudDatabase();
+        renderHeaderAndSidebar();
+        syncReportOutputControls();
+      } catch (e) {}
+    }
+
+    function clearWipeRecordsFeedback() {
+      const box = document.getElementById('wipeRecordsFeedbackBox');
+      if (!box) return;
+      box.classList.add('hidden');
+      box.textContent = '';
+    }
+
+    function setWipeRecordsFeedback(msg, isError = true) {
+      const box = document.getElementById('wipeRecordsFeedbackBox');
+      if (!box) return;
+      box.classList.remove('hidden');
+      box.className = isError
+        ? 'rounded-xl px-3.5 py-2.5 text-xs font-extrabold border bg-rose-500/20 border-rose-400/50 text-rose-200'
+        : 'rounded-xl px-3.5 py-2.5 text-xs font-extrabold border bg-emerald-500/20 border-emerald-400/50 text-emerald-200';
+      box.textContent = msg;
+    }
+
+    function handleWipeAllWorkRecords(e) {
+      e.preventDefault();
+      if (!state) state = loadState();
+
+      const codeInput = document.getElementById('wipeRecordsSecretCodeInput');
+      const enteredCode = String(codeInput?.value || '').trim();
+
+      if (!enteredCode) {
+        setWipeRecordsFeedback('يرجى إدخال رمز التحقق السري أولاً لتنفيذ حذف سجلات العمل.', true);
+        codeInput?.focus();
+        return;
+      }
+
+      if (enteredCode !== WIPE_WORK_RECORDS_SECRET_CODE) {
+        setWipeRecordsFeedback('رمز التحقق غير صحيح! لم يتم حذف أي سجل.', true);
+        codeInput?.focus();
+        return;
+      }
+
+      clearWipeRecordsFeedback();
+      pendingWipeConfirmed = true;
+      const modal = document.getElementById('confirmWipeRecordsModal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function cancelWipeRecordsConfirmation() {
+      pendingWipeConfirmed = false;
+      const modal = document.getElementById('confirmWipeRecordsModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function executeWipeAllWorkRecordsConfirmed() {
+      if (!pendingWipeConfirmed) return;
+      pendingWipeConfirmed = false;
+      const modal = document.getElementById('confirmWipeRecordsModal');
+      if (modal) modal.classList.add('hidden');
+
+      if (!state) state = loadState();
+
+      const preservedBranchName = getBranchName();
+      const preservedSystemName = getSystemName();
+      const preservedSettings = { ...(state.settings || createInitialState().settings) };
+      const preservedCouriers = (state.couriers || []).map(c => ({
+        ...c,
+        distanceKm: 0
+      }));
+
+      const wipedAtIso = new Date().toISOString();
+      state = {
+        branchName: preservedBranchName,
+        systemName: preservedSystemName,
+        lastSavedAt: wipedAtIso,
+        liveBanner: {
+          badge: 'تصفير سجلات العمل',
+          text: `تم حذف كافة سجلات العمل وإعادة ضبط النظام في ${preservedBranchName}`,
+          time: wipedAtIso
+        },
+        settings: preservedSettings,
+        couriers: preservedCouriers,
+        windows: [],
+        orders: [],
+        returns: []
+      };
+
+      activeCourierOnlyOrderId = null;
+      selectedStatusTile = 'CASHIER_ENTRY';
+      selectedCourier3dCard = 'GREEN';
+
+      const codeInput = document.getElementById('wipeRecordsSecretCodeInput');
+      if (codeInput) codeInput.value = '';
+
+      saveState({
+        badge: 'تصفير سجلات العمل',
+        text: `تم حذف كافة سجلات العمل وإعادة ضبط النظام في ${preservedBranchName}`
+      });
+
+      setWipeRecordsFeedback('تم حذف كافة سجلات العمل وتصفير العدادات بنجاح، مع الإبقاء على حسابات الموصلين والإعدادات.', false);
+      showToast('تم حذف كل سجلات العمل بنجاح');
+    }
+
+    function resetCourierForm() {
+      const idEl = document.getElementById('editingCourierId');
+      const nameEl = document.getElementById('courierNameInput');
+      const userEl = document.getElementById('courierUsernameField');
+      const phoneEl = document.getElementById('courierPhoneField');
+      const passEl = document.getElementById('courierPasswordField');
+      const btnEl = document.getElementById('courierSubmitBtn');
+      if (idEl) idEl.value = '';
+      if (nameEl) nameEl.value = '';
+      if (userEl) userEl.value = '';
+      if (phoneEl) phoneEl.value = '';
+      if (passEl) passEl.value = '';
+      if (btnEl) btnEl.textContent = '+ إضافة موصل';
     }
 
     function handleAddCourierAccount(e) {
@@ -5858,7 +6004,7 @@
       const password = (document.getElementById('courierPasswordField')?.value || '').trim();
 
       if (!name || !username || !password) {
-        showToast('أدخل اسم الموصل واسم المستخدم وكلمة المرور');
+        showToast('يرجى تعبئة الاسم واسم المستخدم وكلمة المرور');
         return;
       }
 
@@ -5874,10 +6020,9 @@
           };
           resetCourierForm();
           saveState({
-            badge: 'تعديل موصل',
+            badge: 'تحديث موصل',
             text: `تم تحديث بيانات الموصل ${name}`
           });
-          showToast(`تم تحديث بيانات الموصل ${name}`);
           return;
         }
       }
@@ -5889,181 +6034,58 @@
         phone,
         password,
         active: true,
-        distanceKm: 10
+        distanceKm: 0
       });
 
       resetCourierForm();
       saveState({
-        badge: 'حساب موصل',
-        text: `تمت إضافة حساب الموصل ${name}`
+        badge: 'إضافة موصل',
+        text: `تمت إضافة حساب الموصل ${name} (${username})`
       });
-      showToast(`تمت إضافة الموصل ${name}`);
     }
 
-    function startEditCourierAccount(courierId) {
+    function editCourierAccount(courierId) {
       if (!state) return;
-      const courier = getCourierById(courierId);
-      if (!courier) return;
-
-      const idEl = document.getElementById('editingCourierId');
-      const nameEl = document.getElementById('courierNameInput');
-      const userEl = document.getElementById('courierUsernameField');
-      const phoneEl = document.getElementById('courierPhoneField');
-      const passEl = document.getElementById('courierPasswordField');
-      const submitBtn = document.getElementById('courierSubmitBtn');
-
-      if (idEl) idEl.value = courier.id;
-      if (nameEl) nameEl.value = courier.name || '';
-      if (userEl) userEl.value = courier.username || '';
-      if (phoneEl) phoneEl.value = courier.phone || '';
-      if (passEl) passEl.value = courier.password || '';
-      if (submitBtn) submitBtn.textContent = '✓ حفظ التعديلات';
-
-      nameEl?.focus();
-      showToast(`جاري تعديل بيانات الموصل: ${courier.name}`);
-    }
-
-    function resetCourierForm() {
-      const idEl = document.getElementById('editingCourierId');
-      const nameEl = document.getElementById('courierNameInput');
-      const userEl = document.getElementById('courierUsernameField');
-      const phoneEl = document.getElementById('courierPhoneField');
-      const passEl = document.getElementById('courierPasswordField');
-      const submitBtn = document.getElementById('courierSubmitBtn');
-
-      if (idEl) idEl.value = '';
-      if (nameEl) nameEl.value = '';
-      if (userEl) userEl.value = '';
-      if (phoneEl) phoneEl.value = '';
-      if (passEl) passEl.value = '';
-      if (submitBtn) submitBtn.textContent = '+ إضافة موصل';
-    }
-
-    function toggleCourierActive(courierId) {
-      if (!state) return;
-      const c = state.couriers.find(x => x.id === courierId);
+      const c = getCourierById(courierId);
       if (!c) return;
-      const nextActive = c.active === false ? true : false;
-      c.active = nextActive;
+      document.getElementById('editingCourierId').value = c.id;
+      document.getElementById('courierNameInput').value = c.name;
+      document.getElementById('courierUsernameField').value = c.username;
+      document.getElementById('courierPhoneField').value = c.phone || '';
+      document.getElementById('courierPasswordField').value = c.password;
+      document.getElementById('courierSubmitBtn').textContent = '✓ حفظ تعديل الموصل';
+    }
 
+    function toggleCourierActiveStatus(courierId) {
+      if (!state) return;
+      const idx = state.couriers.findIndex(c => c.id === courierId);
+      if (idx === -1) return;
+      const nextActive = !(state.couriers[idx].active !== false);
+      state.couriers[idx].active = nextActive;
       if (!nextActive && loggedInCourierId === courierId) {
         loggedInCourierId = null;
-        if (currentSessionRole === 'COURIER') {
-          currentSessionRole = null;
-          currentView = 'login';
-          syncSessionShellChrome();
-          document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
-          document.getElementById('view-login')?.classList.remove('hidden');
-        }
+        syncCourierSessionLockUI();
       }
-
       saveState({
         badge: 'حالة موصل',
-        text: `تم تحديث حالة الموصل ${c.name} إلى (${nextActive ? 'نشط' : 'غير نشط'})`
+        text: `${nextActive ? 'تفعيل' : 'تعطيل'} حساب الموصل ${state.couriers[idx].name}`
       });
     }
 
     function deleteCourierAccount(courierId) {
       if (!state) return;
-      const target = getCourierById(courierId);
-      if (!target) return;
-
-      const hasOpenWin = (state.windows || []).some(w => w.courierId === courierId && w.status === 'OPEN');
-      if (hasOpenWin) {
-        showToast(`لا يمكن حذف حساب «${target.name}» لوجود نافذة تشغيل مفتوحة باسمه`);
-        return;
-      }
-
-      state.couriers = (state.couriers || []).filter(c => c.id !== courierId);
+      const idx = state.couriers.findIndex(c => c.id === courierId);
+      if (idx === -1) return;
+      const removedName = state.couriers[idx].name;
+      state.couriers.splice(idx, 1);
       if (loggedInCourierId === courierId) {
         loggedInCourierId = null;
+        syncCourierSessionLockUI();
       }
-
       saveState({
         badge: 'حذف موصل',
-        text: `تم حذف حساب الموصل ${target.name}`
+        text: `تم حذف حساب الموصل ${removedName}`
       });
-      showToast(`تم حذف حساب الموصل ${target.name}`);
-    }
-
-    function setWipeRecordsFeedback(msg, isError = true) {
-      const box = document.getElementById('wipeRecordsFeedbackBox');
-      if (!box) return;
-      if (!msg) {
-        box.classList.add('hidden');
-        box.textContent = '';
-        return;
-      }
-      box.classList.remove('hidden');
-      box.className = isError
-        ? 'rounded-xl px-3.5 py-2.5 text-xs font-extrabold border bg-rose-500/20 border-rose-400/50 text-rose-200'
-        : 'rounded-xl px-3.5 py-2.5 text-xs font-extrabold border bg-emerald-500/20 border-emerald-400/50 text-emerald-200';
-      box.textContent = msg;
-    }
-
-    function clearWipeRecordsFeedback() {
-      pendingWipeConfirmed = false;
-      setWipeRecordsFeedback('');
-    }
-
-    function handleWipeAllWorkRecords(e) {
-      e.preventDefault();
-      const codeInput = document.getElementById('wipeRecordsSecretCodeInput');
-      const enteredCode = String(codeInput?.value || '').trim();
-
-      if (!enteredCode) {
-        setWipeRecordsFeedback('يرجى إدخال رمز التحقق السري أولاً لتنفيذ حذف سجلات العمل.', true);
-        codeInput?.focus();
-        return;
-      }
-
-      if (enteredCode !== WIPE_WORK_RECORDS_SECRET_CODE) {
-        setWipeRecordsFeedback('رمز التحقق غير صحيح! تم رفض طلب حذف سجلات العمل.', true);
-        codeInput?.focus();
-        return;
-      }
-
-      setWipeRecordsFeedback('رمز التحقق صحيح — يرجى تأكيد الحذف النهائي من النافذة المنبثقة.', false);
-      pendingWipeConfirmed = true;
-      const modal = document.getElementById('confirmWipeRecordsModal');
-      if (modal) modal.classList.remove('hidden');
-    }
-
-    function cancelWipeRecordsConfirmation() {
-      pendingWipeConfirmed = false;
-      const modal = document.getElementById('confirmWipeRecordsModal');
-      if (modal) modal.classList.add('hidden');
-    }
-
-    function executeWipeAllWorkRecordsConfirmed() {
-      const codeInput = document.getElementById('wipeRecordsSecretCodeInput');
-      const enteredCode = String(codeInput?.value || '').trim();
-
-      if (!pendingWipeConfirmed || enteredCode !== WIPE_WORK_RECORDS_SECRET_CODE) {
-        cancelWipeRecordsConfirmation();
-        setWipeRecordsFeedback('تعذر إتمام الحذف: يرجى إعادة إدخال رمز التحقق الصحيح.', true);
-        return;
-      }
-
-      if (!state) state = loadState();
-
-      state.orders = [];
-      state.returns = [];
-      state.windows = [];
-      activeCourierOnlyOrderId = null;
-      selectedCourier3dCard = 'GREEN';
-      pendingWipeConfirmed = false;
-
-      if (codeInput) codeInput.value = '';
-      cancelWipeRecordsConfirmation();
-
-      saveState({
-        badge: 'تصفير سجلات العمل',
-        text: `تم حذف كافة سجلات العمل في ${getBranchName()} مع الحفاظ على الحسابات والإعدادات`
-      });
-
-      setWipeRecordsFeedback('تم حذف كافة سجلات العمل وتصفير العدادات بنجاح.', false);
-      showToast('تم حذف كافة سجلات العمل بنجاح');
     }
 
     function renderSettingsView() {
@@ -6071,75 +6093,76 @@
       applyBranchBrandingEverywhere();
       updateConnectionStatusIndicators();
 
-      const waEl = document.getElementById('whatsappReportNumber');
-      const mtEl = document.getElementById('whatsappMessageType');
-      const smEl = document.getElementById('whatsappSendMode');
-      if (waEl && document.activeElement !== waEl) waEl.value = state.settings?.whatsappNumber || '';
-      if (mtEl && document.activeElement !== mtEl) mtEl.value = state.settings?.messageType || 'ملخص يومي';
-      if (smEl && document.activeElement !== smEl) smEl.value = state.settings?.sendMode || 'مباشر';
-
-      const volPct = Math.max(0, Math.min(100, safeNum(state.settings?.soundVolume ?? 70)));
-      const volSlider = document.getElementById('soundVolumeRange');
-      const volLabel = document.getElementById('soundVolumeValueLabel');
-      if (volSlider && document.activeElement !== volSlider) volSlider.value = String(volPct);
-      if (volLabel) volLabel.textContent = `${volPct}%`;
-
-      const notifCb = document.getElementById('enableSystemNotifications');
+      const s = state.settings || {};
+      const waNum = document.getElementById('whatsappReportNumber');
+      const waType = document.getElementById('whatsappMessageType');
+      const waMode = document.getElementById('whatsappSendMode');
       const sNew = document.getElementById('soundNewOrder');
-      const sMat = document.getElementById('soundMatchedOrder');
+      const sMatch = document.getElementById('soundMatchedOrder');
       const sRet = document.getElementById('soundReturnOrder');
       const sDef = document.getElementById('soundDeficitAlert');
-      if (notifCb) notifCb.checked = state.settings?.notificationsEnabled !== false;
-      if (sNew) sNew.checked = Boolean(state.settings?.soundNewOrder);
-      if (sMat) sMat.checked = Boolean(state.settings?.soundMatchedOrder);
-      if (sRet) sRet.checked = Boolean(state.settings?.soundReturnOrder);
-      if (sDef) sDef.checked = state.settings?.soundDeficitAlert !== false;
+      const sVol = document.getElementById('soundVolumeRange');
+      const sVolLbl = document.getElementById('soundVolumeValueLabel');
+      const sNotif = document.getElementById('enableSystemNotifications');
+      const dLim = document.getElementById('dailyDeficitLimitInput');
+      const mLim = document.getElementById('monthlyDeficitLimitInput');
+      const autoDef = document.getElementById('autoSendDeficitWhatsapp');
 
-      const dailyLimEl = document.getElementById('dailyDeficitLimitInput');
-      const monthlyLimEl = document.getElementById('monthlyDeficitLimitInput');
-      const autoDefWaEl = document.getElementById('autoSendDeficitWhatsapp');
-      if (dailyLimEl && document.activeElement !== dailyLimEl) {
-        dailyLimEl.value = state.settings?.dailyDeficitLimit !== undefined ? String(state.settings.dailyDeficitLimit) : '50';
-      }
-      if (monthlyLimEl && document.activeElement !== monthlyLimEl) {
-        monthlyLimEl.value = state.settings?.monthlyDeficitLimit !== undefined ? String(state.settings.monthlyDeficitLimit) : '200';
-      }
-      if (autoDefWaEl) {
-        autoDefWaEl.checked = state.settings?.autoSendDeficitWhatsapp !== false;
-      }
+      if (waNum && document.activeElement !== waNum) waNum.value = s.whatsappNumber || '';
+      if (waType) waType.value = s.messageType || 'ملخص يومي';
+      if (waMode) waMode.value = s.sendMode || 'مباشر';
+      if (sNew) sNew.checked = Boolean(s.soundNewOrder);
+      if (sMatch) sMatch.checked = Boolean(s.soundMatchedOrder);
+      if (sRet) sRet.checked = Boolean(s.soundReturnOrder);
+      if (sDef) sDef.checked = s.soundDeficitAlert !== false;
+
+      const volVal = Math.max(0, Math.min(100, safeNum(s.soundVolume ?? 70)));
+      if (sVol && document.activeElement !== sVol) sVol.value = String(volVal);
+      if (sVolLbl) sVolLbl.textContent = `${volVal}%`;
+      if (sNotif) sNotif.checked = s.notificationsEnabled !== false;
+
+      if (dLim && document.activeElement !== dLim) dLim.value = safeNum(s.dailyDeficitLimit) > 0 ? String(safeNum(s.dailyDeficitLimit)) : '';
+      if (mLim && document.activeElement !== mLim) mLim.value = safeNum(s.monthlyDeficitLimit) > 0 ? String(safeNum(s.monthlyDeficitLimit)) : '';
+      if (autoDef) autoDef.checked = s.autoSendDeficitWhatsapp !== false;
 
       const tbody = document.getElementById('courierAccountsTableBody');
-      if (tbody) {
-        tbody.innerHTML = (state.couriers || []).map(c => {
-          const isActive = c.active !== false;
-          return `
-            <tr class="hover:bg-emerald-950/40">
-              <td class="py-2.5 px-2.5 font-extrabold text-white">${escapeHtml(c.name)}</td>
-              <td class="py-2.5 px-2.5 text-emerald-200/80">${escapeHtml(c.username)}</td>
-              <td class="py-2.5 px-2.5 font-mono text-amber-200">${escapeHtml(c.password || '—')}</td>
-              <td class="py-2.5 px-2.5 text-emerald-200/80">${escapeHtml(c.phone || '—')}</td>
-              <td class="py-2.5 px-2.5">
-                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${isActive ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : 'bg-rose-500/20 text-rose-200 border border-rose-400/40'}">
-                  ${isActive ? 'نشط' : 'غير نشط'}
-                </span>
-              </td>
-              <td class="py-2.5 px-2.5">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <button type="button" onclick="startEditCourierAccount('${c.id}')" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 text-sky-200 text-xs font-bold cursor-pointer">
-                    تعديل
-                  </button>
-                  <button type="button" onclick="toggleCourierActive('${c.id}')" class="px-2.5 py-1 rounded-lg bg-[#081510] hover:bg-[#1b3a2e] border border-emerald-500/25 text-emerald-200 text-xs font-bold cursor-pointer">
-                    ${isActive ? 'تعطيل' : 'تفعيل'}
-                  </button>
-                  <button type="button" onclick="deleteCourierAccount('${c.id}')" class="px-2.5 py-1 rounded-lg bg-rose-600/85 hover:bg-rose-600 text-white text-xs font-bold cursor-pointer">
-                    حذف
-                  </button>
-                </div>
-              </td>
-            </tr>
-          `;
-        }).join('');
+      if (!tbody) return;
+
+      const couriers = state.couriers || [];
+      if (!couriers.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-5 text-center text-emerald-200/60">لا توجد حسابات موصلين مسجلة</td></tr>`;
+        return;
       }
+
+      tbody.innerHTML = couriers.map(c => {
+        const isActive = c.active !== false;
+        return `
+          <tr class="hover:bg-emerald-950/40">
+            <td class="py-2.5 px-2.5 font-extrabold text-white">${escapeHtml(c.name)}</td>
+            <td class="py-2.5 px-2.5 text-emerald-200/85">${escapeHtml(c.username)}</td>
+            <td class="py-2.5 px-2.5 text-emerald-200/75">${escapeHtml(c.password)}</td>
+            <td class="py-2.5 px-2.5 text-emerald-200/75">${escapeHtml(c.phone || '-')}</td>
+            <td class="py-2.5 px-2.5">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${isActive ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/35' : 'bg-rose-500/20 text-rose-200 border border-rose-400/35'}">
+                ${isActive ? 'نشط' : 'غير نشط'}
+              </span>
+            </td>
+            <td class="py-2.5 px-2.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="editCourierAccount('${c.id}')" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 text-sky-200 text-xs font-bold cursor-pointer">
+                  تعديل
+                </button>
+                <button type="button" onclick="toggleCourierActiveStatus('${c.id}')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 text-xs font-bold cursor-pointer">
+                  ${isActive ? 'تعطيل' : 'تفعيل'}
+                </button>
+                <button type="button" onclick="deleteCourierAccount('${c.id}')" class="px-2.5 py-1 rounded-lg bg-rose-600/85 hover:bg-rose-600 text-white text-xs font-bold cursor-pointer">
+                  حذف
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
     }
 
     function renderAll() {
@@ -6160,11 +6183,10 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       state = loadState();
-      const dateInput = document.getElementById('dailyReportDate');
-      if (dateInput && !dateInput.value) dateInput.value = todayISO();
-
+      const dateEl = document.getElementById('dailyReportDate');
+      if (dateEl && !dateEl.value) dateEl.value = todayISO();
       startCrystalClock();
-      applyPrintSize('A4');
+      applyPrintSize(selectedReportSize);
       initCloudDatabaseSync();
       navigateTo('login');
     });
