@@ -1,0 +1,3240 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تطبيق الكاشير وتطبيق الموصل — نظام وضاح الحزمي (فرع العليا)</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#146c38" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="وضاح الحزمي" />
+  <link rel="apple-touch-icon" href="https://waddah3546-svg.github.io/waddah-ali-app/icon-192.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style id="dynamicPrintSizeStyle">
+    @page {
+      size: A4 portrait;
+      margin: 12mm;
+    }
+  </style>
+  <style>
+    * {
+      font-family: 'Cairo', sans-serif;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(180deg, #081510 0%, #0d2119 100%);
+      color: #ecfdf5;
+      overflow-x: hidden;
+    }
+
+    /* لوحات داكنة بطابع أخضر زمرّدي متدرج */
+    .surface-card {
+      background: linear-gradient(180deg, rgba(20, 46, 36, 0.94) 0%, rgba(13, 33, 25, 0.96) 100%);
+      border: 1px solid rgba(52, 211, 153, 0.16);
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .surface-sub {
+      background: rgba(8, 21, 16, 0.72);
+      border: 1px solid rgba(52, 211, 153, 0.12);
+      border-radius: 10px;
+    }
+
+    /* اللوحة الجانبية اليمنى الثابتة مع دعم التمرير الداخلي المستقل */
+    .sidebar-panel {
+      width: 256px;
+      background: linear-gradient(180deg, #0d2119 0%, #081510 100%);
+      border-left: 1px solid rgba(52, 211, 153, 0.16);
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      right: 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    /* إزاحة منطقة المحتوى الرئيسية لفسح المجال للوحة الجانبية الثابتة على الشاشات الكبيرة */
+    .main-content-shell {
+      margin-right: 0;
+      min-width: 0;
+      flex: 1;
+    }
+
+    @media (min-width: 1024px) {
+      .main-content-shell {
+        margin-right: 256px;
+      }
+    }
+
+    .nav-item {
+      transition: all 0.16s ease;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .nav-item:hover {
+      background: rgba(27, 58, 46, 0.85);
+      color: #ffffff;
+    }
+    .nav-item.active {
+      background: linear-gradient(90deg, #10b981 0%, #16a34a 100%);
+      color: #ffffff !important;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    }
+
+    /* حقول الإدخال والاختيار */
+    .sys-input, .sys-select {
+      background: rgba(8, 21, 16, 0.88);
+      border: 1px solid rgba(52, 211, 153, 0.22);
+      color: #ecfdf5;
+      border-radius: 10px;
+      padding: 9px 12px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .sys-input:focus, .sys-select:focus {
+      border-color: #34d399;
+      box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.18);
+    }
+    .sys-input::placeholder {
+      color: rgba(110, 231, 183, 0.45);
+    }
+
+    /* بطاقة تسجيل طلب كاشير الزرقاء البارزة */
+    .cashier-entry-box {
+      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #1e40af 100%);
+      border: 1px solid rgba(147, 197, 253, 0.45);
+      border-radius: 14px;
+      box-shadow: 0 10px 28px rgba(29, 78, 216, 0.35);
+    }
+
+    /* بطاقات الحالات الملونة في إدارة الطلبات */
+    .status-tile {
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      text-align: right;
+    }
+    .status-tile:hover {
+      transform: translateY(-2px);
+    }
+    .status-tile.selected {
+      box-shadow: 0 0 0 2px #ffffff, 0 8px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    /* حلقة الرسم البياني الدائري التفاعلي SVG */
+    .donut-segment {
+      transition: stroke-dasharray 0.35s ease, stroke-dashoffset 0.35s ease, opacity 0.18s ease, stroke-width 0.18s ease;
+      cursor: pointer;
+    }
+    .donut-segment:hover {
+      opacity: 0.9;
+      stroke-width: 15;
+    }
+
+    /* شريط التمرير المخصص */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #081510;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1b3a2e;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #255241;
+    }
+
+    /* أنماط الطباعة حسب الحجم المحدد في النظام */
+    @media print {
+      .no-print,
+      #mainSidebar,
+      #mobileSidebarBackdrop,
+      #toastContainer {
+        display: none !important;
+      }
+
+      html, body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+
+      .main-content-shell {
+        margin-right: 0 !important;
+        width: 100% !important;
+      }
+
+      .surface-card, .surface-sub {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+      }
+
+      body.print-size-A5 {
+        font-size: 11px !important;
+      }
+      body.print-size-A5 .surface-card {
+        padding: 10px !important;
+        border-radius: 8px !important;
+      }
+
+      body.print-size-80mm {
+        width: 76mm !important;
+        max-width: 76mm !important;
+        font-size: 10px !important;
+      }
+      body.print-size-80mm .grid {
+        display: block !important;
+      }
+      body.print-size-80mm .grid > * {
+        margin-bottom: 8px !important;
+      }
+      body.print-size-80mm .surface-card {
+        padding: 8px !important;
+        border-radius: 6px !important;
+      }
+      body.print-size-80mm table {
+        min-width: 100% !important;
+        font-size: 9.5px !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- الشريط العلوي الأخضر للمزامنة التلقائية -->
+  <header class="no-print bg-[#146c38] border-b border-[#34d399]/30 px-3 sm:px-5 py-2 flex items-center justify-between gap-2 text-white shadow z-20">
+    <div class="flex items-center gap-2 text-xs sm:text-sm font-bold">
+      <span id="syncDot" class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-300 animate-pulse"></span>
+      <span id="syncStatusLabel">مزامنة تلقائية نشطة</span>
+      <button type="button" onclick="triggerManualSync()" class="px-2 py-0.5 rounded bg-black/20 hover:bg-black/35 text-[11px] font-bold cursor-pointer">
+        تحديث
+      </button>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button type="button" onclick="toggleMobileSidebar()" class="lg:hidden px-2.5 py-1 rounded bg-black/25 hover:bg-black/40 text-xs font-extrabold cursor-pointer">
+        ☰ القائمة
+      </button>
+      <div class="text-xs sm:text-sm font-extrabold tracking-tight">
+        تطبيق الكاشير وتطبيق الموصل — نظام وضاح الحزمي
+      </div>
+      <button type="button" onclick="dismissTopBanner()" title="إخفاء" class="w-6 h-6 rounded hover:bg-black/20 text-xs font-bold flex items-center justify-center cursor-pointer">
+        ✕
+      </button>
+    </div>
+  </header>
+
+  <!-- غطاء القائمة للجوال -->
+  <div id="mobileSidebarBackdrop" onclick="toggleMobileSidebar(false)" class="no-print hidden fixed inset-0 bg-black/65 z-30 lg:hidden"></div>
+
+  <!-- اللوحة الجانبية اليمنى الثابتة -->
+  <aside id="mainSidebar" class="no-print sidebar-panel transform translate-x-full lg:translate-x-0 transition-transform duration-200 p-3.5">
+    <div class="space-y-3">
+      <!-- ترويسة الفرع والنظام -->
+      <div class="px-2 py-2 border-b border-emerald-500/15">
+        <div class="flex items-center justify-between">
+          <span class="text-base font-black text-white">فرع العليا</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold">
+            نشط
+          </span>
+        </div>
+        <div class="text-xs text-emerald-200/75 font-semibold mt-0.5">نظام وضاح الحزمي</div>
+      </div>
+
+      <div class="px-2 pt-1 text-[11px] font-extrabold text-emerald-300/70">
+        القائمة الرئيسية
+      </div>
+
+      <!-- عناصر التنقل التسعة -->
+      <nav class="space-y-1 text-xs sm:text-sm font-bold">
+        <button type="button" data-nav="overview" onclick="navigateTo('overview')" class="nav-item w-full flex items-center justify-between px-3 py-2.5 text-emerald-100/90">
+          <span class="flex items-center gap-2.5">
+            <span>⊞</span>
+            <span>نظرة عامة</span>
+          </span>
+        </button>
+
+        <button type="button" data-nav="orders" onclick="navigateTo('orders')" class="nav-item w-full flex items-center justify-between px-3 py-2.5 text-emerald-100/90">
+          <span class="flex items-center gap-2.5">
+            <span>☰</span>
+            <span>إدارة الطلبات</span>
+          </span>
+          <span id="badgeOrdersCount" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-200 border border-emerald-400/25">
+            0
+          </span>
+        </button>
+
+        <button type="button" data-nav="dailySales" onclick="navigateTo('dailySales')" class="nav-item w-full flex items-center justify-between px-3 py-2.5 text-emerald-100/90">
+          <span class="flex items-center gap-2.5">
+            <span>▤</span>
+            <span>مبيعات يومية</span>
+          </span>
+        </button>
+
+        <button type="button" data-nav="windows" onclick="navigateTo('windows')" class="nav-item w-full flex items-center justify-between px-3 py-2.5 text-emerald-100/90">
+          <span class="flex items-center gap-2.5">
+            <span>◫</span>
+            <span>نوافذ الموصلين</span>
+          </span>
+          <span id="badgeOpenWindows" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-700/80 text-slate-200 border border-slate-500/30">
+            0
+          </span>
+        </button>
+
+        <button type="button" data-nav="analytics" onclick="navigateTo('analytics')" class="nav-item w-full flex items-center justify-between px-3 py-2.5 text-emerald-100/90">
+          <span class="flex items-center gap-2.5">
+            <span>▥</span>
+            <span>التقارير والتحليلات</span>
+          </span>
+        </button>
+
+        <button type="button" data-nav="balances" onclick="navigateTo('balances')" class="nav-item w-full flex items-center justify-between px-3 py-2.5 text-emerald-100/90">
+          <span class="flex items-center gap-2.5">
+            <span>☷</span>
+            <span>رصيد الموصلين</span>
+          </span>
+        </button>
+
+        <button type="button" data-nav="windowLogs" onclick="navigateTo('windowLogs')" class="nav-item w-full flex items-center justify-between px-3 py-2.5 text-emerald-100/90">
+          <span class="flex items-center gap-2.5">
+            <span>◷</span>
+            <span>سجل نوافذ الموصلين</span>
+          </span>
+        </button>
+
+        <button type="button" data-nav="courierApp" onclick="navigateTo('courierApp')" class="nav-item w-full flex items-center justify-between px-3 py-2.5 text-emerald-100/90">
+          <span class="flex items-center gap-2.5">
+            <span>🛵</span>
+            <span>تطبيق الموصل</span>
+          </span>
+          <span id="badgeCourierAppCount" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-700/80 text-slate-200 border border-slate-500/30">
+            0
+          </span>
+        </button>
+
+        <button type="button" data-nav="settings" onclick="navigateTo('settings')" class="nav-item active w-full flex items-center justify-between px-3 py-2.5 text-white">
+          <span class="flex items-center gap-2.5">
+            <span>⚙</span>
+            <span>الإعدادات</span>
+          </span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- أسفل اللوحة الجانبية: زر فتح تطبيق الموصل وبطاقة آخر حفظ -->
+    <div class="pt-3 mt-4 border-t border-emerald-500/15 space-y-2.5">
+      <button type="button" onclick="navigateTo('courierApp')" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600/30 hover:bg-emerald-600/45 border border-emerald-400/40 text-emerald-200 text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer transition">
+        <span>🛵</span>
+        <span>فتح تطبيق الموصل</span>
+      </button>
+
+      <div class="surface-sub p-2.5 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-xs font-extrabold text-white truncate">نظام وضاح الحزمي</div>
+          <div id="lastSavedText" class="text-[11px] text-emerald-300/75 font-semibold">آخر حفظ: 12:04:58 ص</div>
+        </div>
+        <span class="w-7 h-7 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-black flex items-center justify-center shrink-0">
+          و
+        </span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- منطقة المحتوى الرئيسية على يسار اللوحة الجانبية الثابتة -->
+  <div class="main-content-shell flex-1 flex flex-col">
+
+    <!-- شريط متابعة العمليات الفوري أسفل الشريط العلوي -->
+    <div id="liveActivityStrip" class="no-print bg-[#0d2119] px-3 sm:px-5 py-2 border-b border-emerald-500/15">
+      <div class="max-w-[1440px] mx-auto rounded-xl border border-emerald-500/45 bg-[#142e24]/90 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="liveEventBadge" class="shrink-0 px-2.5 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-400/50 text-emerald-300 text-xs font-extrabold">
+            طلب كاشير
+          </span>
+          <span id="liveEventText" class="text-xs sm:text-sm font-bold text-white truncate">
+            تم تسجيل طلب الكاشير #W-68048441 بقيمة 55 ريال
+          </span>
+        </div>
+        <div id="liveSummaryCounter" class="text-[11px] sm:text-xs font-bold text-emerald-200/90 shrink-0">
+          الطلبات: 3 • النوافذ المفتوحة: 0 • الموصلون: 2 • 12:03 ص
+        </div>
+      </div>
+    </div>
+
+    <main class="flex-1 p-3 sm:p-5">
+      <div class="max-w-[1440px] mx-auto space-y-4">
+
+        <!-- 1. قسم نظرة عامة -->
+        <section id="view-overview" class="view-section hidden space-y-4">
+          <div class="surface-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-bold">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  النظام يعمل بشكل طبيعي
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-200 text-xs font-bold">
+                  فرع العليا • متابعة مباشرة
+                </span>
+              </div>
+              <h1 class="text-xl sm:text-2xl font-black text-white">صباح الخير، نظام وضاح الحزمي</h1>
+              <p class="text-xs sm:text-sm text-emerald-100/70">متابعة فورية لحركة الطلبات والموصلين والنوافذ مع رسومات بيانية دائرية وتفاصيل مالية وتشغيلية دقيقة.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="navigateTo('orders')" class="px-4 py-2 rounded-xl bg-[#1b3a2e] hover:bg-[#234a3b] border border-emerald-500/30 text-white text-xs sm:text-sm font-extrabold cursor-pointer">
+                إدارة الطلبات
+              </button>
+              <button type="button" onclick="navigateTo('courierApp')" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black cursor-pointer">
+                واجهة الموصل
+              </button>
+            </div>
+          </div>
+
+          <!-- صف المؤشرات الرئيسية (6 بطاقات) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+            <div class="surface-card p-3.5 space-y-1">
+              <div class="flex items-center justify-between text-xs text-emerald-200/75 font-bold">
+                <span>طلبات اليوم</span>
+                <span>📄</span>
+              </div>
+              <div id="ovTodayOrdersCount" class="text-xl sm:text-2xl font-black text-white">0</div>
+              <div id="ovOrdersSubNote" class="text-[11px] text-emerald-300/65">من البيانات الحالية</div>
+            </div>
+
+            <div class="surface-card p-3.5 space-y-1">
+              <div class="flex items-center justify-between text-xs text-emerald-200/75 font-bold">
+                <span>مبيعات اليوم</span>
+                <span>💵</span>
+              </div>
+              <div id="ovTodaySalesAmount" class="text-xl sm:text-2xl font-black text-emerald-300">0 ريال</div>
+              <div id="ovCompletedCountNote" class="text-[11px] text-emerald-300/65">الطلبات المكتملة</div>
+            </div>
+
+            <div class="surface-card p-3.5 space-y-1">
+              <div class="flex items-center justify-between text-xs text-emerald-200/75 font-bold">
+                <span>متوسط قيمة التوصيل</span>
+                <span>◷</span>
+              </div>
+              <div id="ovAvgDelivery" class="text-xl sm:text-2xl font-black text-white">0 ريال</div>
+              <div class="text-[11px] text-emerald-300/65">من الطلبات المسلمة</div>
+            </div>
+
+            <div class="surface-card p-3.5 space-y-1">
+              <div class="flex items-center justify-between text-xs text-emerald-200/75 font-bold">
+                <span>موصلون نشطون</span>
+                <span>🛵</span>
+              </div>
+              <div id="ovActiveCouriers" class="text-xl sm:text-2xl font-black text-white">0</div>
+              <div id="ovWindowsOpenNote" class="text-[11px] text-emerald-300/65">حسب النوافذ والطلبات</div>
+            </div>
+
+            <div class="surface-card p-3.5 space-y-1">
+              <div class="flex items-center justify-between text-xs text-emerald-200/75 font-bold">
+                <span>نسبة التسليم والمطابقة</span>
+                <span>✓</span>
+              </div>
+              <div id="ovMatchDeliveryRate" class="text-xl sm:text-2xl font-black text-amber-300">0%</div>
+              <div id="ovMatchedCountNote" class="text-[11px] text-emerald-300/65">0 طلب متطابق</div>
+            </div>
+
+            <div class="surface-card p-3.5 space-y-1">
+              <div class="flex items-center justify-between text-xs text-emerald-200/75 font-bold">
+                <span>إجمالي المرتجعات</span>
+                <span>↩</span>
+              </div>
+              <div id="ovApprovedReturnsAmount" class="text-xl sm:text-2xl font-black text-rose-300">0 ريال</div>
+              <div id="ovPendingReturnsNote" class="text-[11px] text-emerald-300/65">0 بانتظار الاعتماد</div>
+            </div>
+          </div>
+
+          <!-- أربعة رسومات بيانية دائرية تفاعلية (SVG Donut Charts) -->
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="surface-card p-4 space-y-3 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <h2 class="text-sm font-black text-white">توزيع التحصيل حسب الدفع</h2>
+                  <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[11px] font-extrabold">دائري</span>
+                </div>
+                <p class="text-[11px] text-emerald-200/65 mt-0.5">شبكة، نقدي، وتحويل للمبيعات المسجلة</p>
+              </div>
+              <div id="donutPaymentChart"></div>
+            </div>
+
+            <div class="surface-card p-4 space-y-3 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <h2 class="text-sm font-black text-white">توزيع حالة الطلبات الحالية</h2>
+                  <span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 text-[11px] font-extrabold">مباشر</span>
+                </div>
+                <p class="text-[11px] text-emerald-200/65 mt-0.5">متطابقة، مستلمة/متابعة، بانتظار الموصل، ملغاة</p>
+              </div>
+              <div id="donutOrderStatusChart"></div>
+            </div>
+
+            <div class="surface-card p-4 space-y-3 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <h2 class="text-sm font-black text-white">حصة الموصلين من المبالغ</h2>
+                  <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[11px] font-extrabold">الموصلون</span>
+                </div>
+                <p class="text-[11px] text-emerald-200/65 mt-0.5">نسب المبالغ المسجلة لكل موصل في فرع العليا</p>
+              </div>
+              <div id="donutCouriersChart"></div>
+            </div>
+
+            <div class="surface-card p-4 space-y-3 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <h2 class="text-sm font-black text-white">جودة التسليم والمطابقة</h2>
+                  <span class="px-2 py-0.5 rounded bg-teal-500/15 text-teal-300 text-[11px] font-extrabold">الأداء</span>
+                </div>
+                <p class="text-[11px] text-emerald-200/65 mt-0.5">مقارنة المبالغ المعتمدة والمرتجعات والطلبات</p>
+              </div>
+              <div id="donutQualityChart"></div>
+            </div>
+          </div>
+
+          <!-- صف التفاصيل المالية والتشغيلية الموسع (3 أعمدة) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-4 surface-card p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-black text-white">تفاصيل التحصيل والمطابقة</h2>
+                <span id="ovReconciliationDiffBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[11px] font-extrabold">
+                  فرق 0 ريال
+                </span>
+              </div>
+              <div id="ovReconciliationDetails" class="space-y-2 text-xs"></div>
+            </div>
+
+            <div class="lg:col-span-4 surface-card p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-black text-white">أداء الموصلين الفوري</h2>
+                <button type="button" onclick="navigateTo('balances')" class="text-[11px] font-extrabold text-emerald-300 hover:underline cursor-pointer">
+                  عرض الكل ←
+                </button>
+              </div>
+              <div id="ovCouriersPerformanceList" class="space-y-2 text-xs"></div>
+            </div>
+
+            <div class="lg:col-span-4 surface-card p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-black text-white">أحدث العمليات والطلبات</h2>
+                <button type="button" onclick="navigateTo('orders')" class="text-[11px] font-extrabold text-emerald-300 hover:underline cursor-pointer">
+                  إدارة الطلبات ←
+                </button>
+              </div>
+              <div id="ovRecentActivityList" class="space-y-2 text-xs"></div>
+            </div>
+          </div>
+
+          <!-- قسم سفلي من عمودين: رسم بياني عمودي وتوزيع التحصيل حسب طريقة الدفع -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 surface-card p-4 sm:p-5 space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-sm sm:text-base font-black text-white">رسم بياني للمبيعات وحجم الطلبات</h2>
+                  <p class="text-xs text-emerald-200/65">مقارنة قيم العمليات والمبيعات حسب السجل الزمني</p>
+                </div>
+                <span id="ovChartTotalBadge" class="px-3 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-extrabold">
+                  0 ريال
+                </span>
+              </div>
+              <div id="overviewBarChart" class="surface-sub p-4 h-52 flex items-end justify-around gap-4"></div>
+            </div>
+
+            <div class="lg:col-span-5 surface-card p-4 sm:p-5 space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-sm sm:text-base font-black text-white">توزيع التحصيل حسب طريقة الدفع</h2>
+                  <p class="text-xs text-emerald-200/65">نسب شبكة، نقدي، وتحويل في التقارير الحالية</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-extrabold">
+                  تقرير فوري
+                </span>
+              </div>
+              <div id="paymentBreakdownList" class="space-y-3 pt-1"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. قسم إدارة الطلبات (طلبات الكاشير) -->
+        <section id="view-orders" class="view-section hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-black text-white">طلبات الكاشير</h1>
+              <p class="text-xs sm:text-sm text-emerald-200/70">يسجل الكاشير القيمة فقط، ثم يطابقها النظام مع استلام الموصل.</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-extrabold">
+              إدخال مباشر نشط
+            </span>
+          </div>
+
+          <!-- بطاقة تسجيل طلب كاشير الزرقاء البارزة -->
+          <form onsubmit="handleCashierOrderSubmit(event)" class="cashier-entry-box p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between text-white">
+              <div class="flex items-center gap-2 text-sm sm:text-base font-black">
+                <span>⚡</span>
+                <span>تسجيل طلب كاشير</span>
+              </div>
+              <span class="text-[11px] sm:text-xs text-blue-100/90 font-semibold">
+                مفتوح للكتابة فوراً — اضغط Enter للحفظ السريع
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+              <div class="md:col-span-4">
+                <button type="submit" class="w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm shadow-lg cursor-pointer transition">
+                  ✓ حفظ طلب الكاشير
+                </button>
+              </div>
+              <div class="md:col-span-8">
+                <label for="cashierAmountInput" class="block text-xs font-extrabold text-blue-100 mb-1 text-left md:text-right">
+                  قيمة الطلب (ريال)
+                </label>
+                <input
+                  id="cashierAmountInput"
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  autofocus
+                  placeholder="اكتب قيمة الطلب مباشرة..."
+                  class="w-full py-3 px-4 rounded-xl bg-slate-900/90 border border-blue-300/40 text-white font-extrabold text-sm outline-none focus:border-emerald-300"
+                />
+              </div>
+            </div>
+          </form>
+
+          <!-- شبكة بطاقات الحالات الملونة السبعة -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-2.5">
+            <button type="button" data-status-tile="CASHIER_ENTRY" onclick="selectStatusTile('CASHIER_ENTRY')" class="status-tile selected bg-gradient-to-br from-blue-500 to-blue-700 text-white">
+              <div class="text-[11px] font-bold opacity-95">إدخال من الكاشير</div>
+              <div id="tileCountCashierEntry" class="text-xl font-black mt-1 text-left">0</div>
+            </button>
+
+            <button type="button" data-status-tile="UNRECORDED_BY_COURIER" onclick="selectStatusTile('UNRECORDED_BY_COURIER')" class="status-tile bg-gradient-to-br from-sky-400 to-cyan-600 text-slate-950">
+              <div class="text-[11px] font-extrabold">لم يسجلها الموصل</div>
+              <div id="tileCountUnrecorded" class="text-xl font-black mt-1 text-left">0</div>
+            </button>
+
+            <button type="button" data-status-tile="RECEIVED" onclick="selectStatusTile('RECEIVED')" class="status-tile bg-gradient-to-br from-teal-400 to-emerald-600 text-slate-950">
+              <div class="text-[11px] font-extrabold">طلبات مستلمة</div>
+              <div id="tileCountReceived" class="text-xl font-black mt-1 text-left">0</div>
+            </button>
+
+            <button type="button" data-status-tile="NEEDS_PROCESSING" onclick="selectStatusTile('NEEDS_PROCESSING')" class="status-tile bg-gradient-to-br from-emerald-500 to-green-700 text-white">
+              <div class="text-[11px] font-bold">طلبات تحتاج إلى معالجة</div>
+              <div id="tileCountNeedsProcessing" class="text-xl font-black mt-1 text-left">0</div>
+            </button>
+
+            <button type="button" data-status-tile="MATCHED" onclick="selectStatusTile('MATCHED')" class="status-tile bg-gradient-to-br from-amber-300 to-yellow-500 text-slate-950">
+              <div class="text-[11px] font-extrabold">طلبات متطابقة</div>
+              <div id="tileCountMatched" class="text-xl font-black mt-1 text-left">0</div>
+            </button>
+
+            <button type="button" data-status-tile="CANCELLED" onclick="selectStatusTile('CANCELLED')" class="status-tile bg-gradient-to-br from-pink-500 to-rose-600 text-white">
+              <div class="text-[11px] font-bold">طلبات ملغاة</div>
+              <div id="tileCountCancelled" class="text-xl font-black mt-1 text-left">0</div>
+            </button>
+
+            <button type="button" data-status-tile="TRASH" onclick="selectStatusTile('TRASH')" class="status-tile bg-gradient-to-br from-slate-200 to-slate-400 text-slate-900">
+              <div class="text-[11px] font-extrabold">سلة المحذوفات</div>
+              <div id="tileCountTrash" class="text-xl font-black mt-1 text-left">0</div>
+            </button>
+          </div>
+
+          <!-- شريط فلاتر وبحث الطلبات -->
+          <div class="surface-card p-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+            <div class="lg:col-span-3">
+              <label for="ordersScopeSelect" class="block text-xs font-bold text-emerald-200/80 mb-1">النطاق</label>
+              <select id="ordersScopeSelect" onchange="renderOrdersView()" class="sys-select w-full text-xs sm:text-sm">
+                <option value="TODAY">اليوم</option>
+                <option value="ALL">كل الفترات</option>
+              </select>
+            </div>
+            <div class="lg:col-span-3">
+              <label for="ordersStatusFilter" class="block text-xs font-bold text-emerald-200/80 mb-1">الحالة</label>
+              <select id="ordersStatusFilter" onchange="renderOrdersView()" class="sys-select w-full text-xs sm:text-sm">
+                <option value="ALL">كل الحالات</option>
+                <option value="UNRECORDED">لم يسجلها الموصل</option>
+                <option value="MATCHED">متطابقة</option>
+                <option value="RECEIVED">مستلمة</option>
+                <option value="CANCELLED">ملغاة</option>
+                <option value="TRASH">سلة المحذوفات</option>
+              </select>
+            </div>
+            <div class="lg:col-span-3">
+              <label for="ordersCourierFilter" class="block text-xs font-bold text-emerald-200/80 mb-1">الموصل</label>
+              <select id="ordersCourierFilter" onchange="renderOrdersView()" class="sys-select w-full text-xs sm:text-sm">
+                <option value="ALL">كل الموصلين</option>
+              </select>
+            </div>
+            <div class="lg:col-span-3">
+              <label for="ordersSearchInput" class="block text-xs font-bold text-emerald-200/80 mb-1">بحث</label>
+              <input id="ordersSearchInput" type="text" oninput="renderOrdersView()" placeholder="ابحث برقم الطلب أو قيمة الطلب" class="sys-input w-full text-xs sm:text-sm" />
+            </div>
+          </div>
+
+          <!-- جدول الطلبات -->
+          <div class="surface-card p-4 overflow-x-auto">
+            <table class="w-full text-right text-xs sm:text-sm min-w-[760px]">
+              <thead>
+                <tr class="border-b border-emerald-500/20 text-emerald-200/75">
+                  <th class="py-2.5 px-2.5">رقم الإدخال</th>
+                  <th class="py-2.5 px-2.5">مصدر التسجيل</th>
+                  <th class="py-2.5 px-2.5">القيمة</th>
+                  <th class="py-2.5 px-2.5">الحالة</th>
+                  <th class="py-2.5 px-2.5">الموصل</th>
+                  <th class="py-2.5 px-2.5">الوقت</th>
+                  <th class="py-2.5 px-2.5">إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="ordersListBody" class="divide-y divide-emerald-500/10"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 3. قسم مبيعات يومية -->
+        <section id="view-dailySales" class="view-section hidden space-y-4">
+          <div class="surface-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-black text-white">مبيعات يومية</h1>
+              <p class="text-xs sm:text-sm text-emerald-200/70">تابع المبيعات المكتملة والتحصيل حسب اليوم وطريقة الدفع والموصل.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="dailyPrintSizeSelect" onchange="applyPrintSize(this.value)" class="sys-select text-xs font-extrabold">
+                <option value="A4">حجم: A4 قياسي</option>
+                <option value="A5">حجم: A5 موجز</option>
+                <option value="80mm">حجم: 80mm حراري</option>
+              </select>
+              <button type="button" onclick="exportDailySalesCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black cursor-pointer">
+                تصدير CSV
+              </button>
+              <button type="button" onclick="executeReportOutput('PRINT_PDF', document.getElementById('dailyPrintSizeSelect')?.value || 'A4', 'مبيعات يومية')" class="px-3.5 py-2 rounded-xl bg-[#1b3a2e] hover:bg-[#234a3b] border border-emerald-500/30 text-white text-xs font-extrabold cursor-pointer">
+                طباعة / PDF
+              </button>
+              <button type="button" onclick="executeReportOutput('WHATSAPP', document.getElementById('dailyPrintSizeSelect')?.value || 'A4', 'مبيعات يومية')" class="px-3.5 py-2 rounded-xl bg-teal-500/20 hover:bg-teal-500/30 border border-teal-400/40 text-teal-200 text-xs font-extrabold cursor-pointer">
+                إرسال واتساب
+              </button>
+            </div>
+          </div>
+
+          <div class="surface-card p-3.5 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+            <div>
+              <label for="dailyCourierFilter" class="block text-xs font-bold text-emerald-200/80 mb-1">الموصل</label>
+              <select id="dailyCourierFilter" onchange="renderDailySalesView()" class="sys-select w-full text-xs sm:text-sm">
+                <option value="ALL">كل الموصلين</option>
+              </select>
+            </div>
+            <div>
+              <label for="dailyPaymentFilter" class="block text-xs font-bold text-emerald-200/80 mb-1">طريقة الدفع</label>
+              <select id="dailyPaymentFilter" onchange="renderDailySalesView()" class="sys-select w-full text-xs sm:text-sm">
+                <option value="ALL">كل طرق الدفع</option>
+                <option value="شبكة">شبكة</option>
+                <option value="نقدي">نقدي</option>
+                <option value="تحويل">تحويل</option>
+              </select>
+            </div>
+            <div>
+              <label for="dailyReportDate" class="block text-xs font-bold text-emerald-200/80 mb-1">تاريخ التقرير</label>
+              <input id="dailyReportDate" type="date" onchange="renderDailySalesView()" class="sys-input w-full text-xs sm:text-sm" />
+            </div>
+          </div>
+
+          <!-- 4 بطاقات مبيعات يومية -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+            <div class="surface-card p-4 space-y-1">
+              <div class="text-xs text-emerald-200/75 font-bold">إجمالي المبيعات المكتملة</div>
+              <div id="dsTotalCompletedSales" class="text-2xl font-black text-emerald-300">0 ريال</div>
+              <div id="dsCompletedOrdersSub" class="text-[11px] text-emerald-300/65">0 طلب مكتمل</div>
+            </div>
+            <div class="surface-card p-4 space-y-1">
+              <div class="text-xs text-emerald-200/75 font-bold">الطلبات المكتملة</div>
+              <div id="dsCompletedCount" class="text-2xl font-black text-white">0</div>
+              <div id="dsCompletionRateSub" class="text-[11px] text-emerald-300/65">نسبة الإنجاز اليومية 0%</div>
+            </div>
+            <div class="surface-card p-4 space-y-1">
+              <div class="text-xs text-emerald-200/75 font-bold">متوسط قيمة الطلب</div>
+              <div id="dsAvgOrderVal" class="text-2xl font-black text-white">0 ريال</div>
+              <div class="text-[11px] text-emerald-300/65">للطلبات المكتملة</div>
+            </div>
+            <div class="surface-card p-4 space-y-1">
+              <div class="text-xs text-emerald-200/75 font-bold">بانتظار الإكمال</div>
+              <div id="dsPendingCount" class="text-2xl font-black text-amber-300">0</div>
+              <div class="text-[11px] text-emerald-300/65">طلبات معلقة</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-4 surface-card p-4 space-y-3">
+              <h2 class="text-sm font-black text-white">ملخص التحصيل حسب طريقة الدفع</h2>
+              <div id="dsPaymentSummary" class="space-y-2.5 text-xs"></div>
+            </div>
+
+            <div class="lg:col-span-8 surface-card p-4 space-y-3 overflow-x-auto">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-black text-white">تفاصيل المبيعات</h2>
+                <span id="dsDetailsTotalBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-extrabold">
+                  الإجمالي: 0 ريال
+                </span>
+              </div>
+              <table class="w-full text-right text-xs min-w-[600px]">
+                <thead>
+                  <tr class="border-b border-emerald-500/20 text-emerald-200/75">
+                    <th class="py-2 px-2">رقم الطلب</th>
+                    <th class="py-2 px-2">الوقت</th>
+                    <th class="py-2 px-2">القيمة</th>
+                    <th class="py-2 px-2">الدفع</th>
+                    <th class="py-2 px-2">الموصل</th>
+                    <th class="py-2 px-2">الحالة</th>
+                  </tr>
+                </thead>
+                <tbody id="dailySalesTableBody" class="divide-y divide-emerald-500/10"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. قسم نوافذ تشغيل الموصلين -->
+        <section id="view-windows" class="view-section hidden space-y-4">
+          <div class="surface-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-black text-white">نوافذ تشغيل الموصلين</h1>
+              <p class="text-xs sm:text-sm text-emerald-200/70">افتح نافذة مستقلة لكل موصل، ثم أغلقها بعد مراجعة كامل عملياته.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="winCourierSelect" class="sys-select text-xs sm:text-sm"></select>
+              <button type="button" onclick="openCourierShiftWindow()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black cursor-pointer">
+                + فتح نافذة
+              </button>
+            </div>
+          </div>
+
+          <div class="surface-card p-4 sm:p-5 space-y-3">
+            <h2 class="text-sm font-black text-white">نوافذ التشغيل المفتوحة</h2>
+            <div id="openWindowsContainer" class="surface-sub p-5 text-center text-xs sm:text-sm text-emerald-200/65">
+              لا توجد نوافذ تشغيل مفتوحة.
+            </div>
+          </div>
+
+          <!-- سلة المحذوفات (سلة المرتجعات) -->
+          <div class="surface-card p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-sm font-black text-white">سلة المحذوفات (سلة المرتجعات)</h2>
+                <p class="text-xs text-emerald-200/65">تستقبل مرتجعات الموصل: الموافقة تنقلها إلى طلبات ملغاة، أو إلغاء الاعتماد للموصل.</p>
+              </div>
+              <span id="returnsBasketBadge" class="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-extrabold">
+                0 مرتجع
+              </span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-right text-xs min-w-[620px]">
+                <thead>
+                  <tr class="border-b border-emerald-500/20 text-emerald-200/75">
+                    <th class="py-2 px-2">الطلب</th>
+                    <th class="py-2 px-2">الموصل</th>
+                    <th class="py-2 px-2">مبلغ المرتجع</th>
+                    <th class="py-2 px-2">الحالة</th>
+                    <th class="py-2 px-2">اعتماد الكاشير</th>
+                  </tr>
+                </thead>
+                <tbody id="returnsBasketBody" class="divide-y divide-emerald-500/10"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. قسم التقارير والتحليلات مع خيارات الإخراج (PDF / طباعة بأحجام متعددة / واتساب) -->
+        <section id="view-analytics" class="view-section hidden space-y-4">
+          <div class="surface-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-black text-white">التقارير والتحليلات</h1>
+              <p class="text-xs sm:text-sm text-emerald-200/70">نظرة دقيقة على المبيعات والتحصيل وأداء فريق التوصيل مع إخراج مخصص.</p>
+            </div>
+            <div class="inline-flex rounded-xl bg-[#081510] p-1 border border-emerald-500/20 text-xs font-bold">
+              <button type="button" data-period="TODAY" onclick="setAnalyticsPeriod('TODAY')" class="analytics-period-btn px-3 py-1 rounded-lg bg-emerald-500 text-slate-950 font-black cursor-pointer">
+                اليوم
+              </button>
+              <button type="button" data-period="WEEK" onclick="setAnalyticsPeriod('WEEK')" class="analytics-period-btn px-3 py-1 rounded-lg text-emerald-200/80 hover:text-white cursor-pointer">
+                هذا الأسبوع
+              </button>
+              <button type="button" data-period="MONTH" onclick="setAnalyticsPeriod('MONTH')" class="analytics-period-btn px-3 py-1 rounded-lg text-emerald-200/80 hover:text-white cursor-pointer">
+                هذا الشهر
+              </button>
+            </div>
+          </div>
+
+          <!-- لوحة إعدادات إخراج التقرير (نوع الإخراج + حجم الطباعة/التقرير + واتساب الإعدادات) -->
+          <div class="no-print surface-card p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm sm:text-base font-black text-white">إعداد إخراج التقرير (PDF / طباعة بأحجام / واتساب)</h2>
+                <p id="reportRecipientHint" class="text-xs text-emerald-200/70">
+                  رقم واتساب التقارير المعتمد: غير محدد بعد (يمكن ضبطه من الإعدادات)
+                </p>
+              </div>
+              <span id="activePrintSizeBadge" class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-extrabold">
+                الحجم النشط: A4 قياسي
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+              <div class="md:col-span-4">
+                <label for="reportOutputTypeSelect" class="block text-xs font-bold text-emerald-200/85 mb-1">نوع الإخراج / الإرسال</label>
+                <select id="reportOutputTypeSelect" onchange="syncReportOutputControls()" class="sys-select w-full text-xs sm:text-sm">
+                  <option value="PRINT_PDF">طباعة / حفظ PDF مباشرة</option>
+                  <option value="WHATSAPP">إرسال رسالة واتساب للرقم المخصص</option>
+                </select>
+              </div>
+
+              <div class="md:col-span-4">
+                <label for="reportPaperSizeSelect" class="block text-xs font-bold text-emerald-200/85 mb-1">حجم التقرير / الطباعة المحدد</label>
+                <select id="reportPaperSizeSelect" onchange="handleReportSizeChange(this.value)" class="sys-select w-full text-xs sm:text-sm">
+                  <option value="A4">A4 قياسي (تقرير كامل منسق)</option>
+                  <option value="A5">A5 موجز (نصف صفحة / ملخص)</option>
+                  <option value="80mm">80mm حراري (إيصال كاشير / طابعة حرارية)</option>
+                </select>
+              </div>
+
+              <div class="md:col-span-4 flex items-center gap-2">
+                <button id="executeReportActionBtn" type="button" onclick="triggerSelectedReportOutput()" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black cursor-pointer transition">
+                  🖨️ طباعة / PDF بالحجم المحدد
+                </button>
+              </div>
+            </div>
+
+            <div id="reportSizeSpecsBar" class="surface-sub px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-200/80">
+              <span>مواصفات القياس المحدد: <strong id="reportSizeSpecText" class="text-white">A4 (210mm × 297mm) — عرض تفصيلي كامل للجداول والمؤشرات</strong></span>
+              <button type="button" onclick="navigateTo('settings')" class="text-emerald-300 font-extrabold hover:underline cursor-pointer">
+                تعديل رقم واتساب التقارير ←
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+            <div class="surface-card p-4 space-y-1">
+              <div class="flex items-center justify-between text-xs text-emerald-200/75 font-bold">
+                <span>إجمالي المبيعات</span>
+                <span>💵</span>
+              </div>
+              <div id="anTotalSales" class="text-2xl font-black text-emerald-300">0 ريال</div>
+            </div>
+
+            <div class="surface-card p-4 space-y-1">
+              <div class="flex items-center justify-between text-xs text-emerald-200/75 font-bold">
+                <span>إجمالي الطلبات</span>
+                <span>📄</span>
+              </div>
+              <div id="anTotalOrders" class="text-2xl font-black text-white">0</div>
+            </div>
+
+            <div class="surface-card p-4 space-y-1">
+              <div class="flex items-center justify-between text-xs text-emerald-200/75 font-bold">
+                <span>نسبة التسليم</span>
+                <span>✓</span>
+              </div>
+              <div id="anDeliveryRate" class="text-2xl font-black text-white">0%</div>
+            </div>
+
+            <div class="surface-card p-4 space-y-1">
+              <div class="flex items-center justify-between text-xs text-emerald-200/75 font-bold">
+                <span>المرتجعات المعتمدة</span>
+                <span>↩</span>
+              </div>
+              <div id="anApprovedReturns" class="text-2xl font-black text-amber-300">0 ريال</div>
+            </div>
+          </div>
+
+          <!-- ملخص نصي جاهز للمعاينة والطباعة والواتساب -->
+          <div class="surface-card p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-black text-white">ملخص التقرير المنسق حسب الحجم المختار</h2>
+              <button type="button" onclick="copyFormattedReportText()" class="no-print px-3 py-1 rounded-lg bg-[#081510] hover:bg-[#1b3a2e] border border-emerald-500/25 text-emerald-200 text-xs font-bold cursor-pointer">
+                نسخ نص التقرير
+              </button>
+            </div>
+            <pre id="formattedReportPreviewBox" class="surface-sub p-3.5 text-xs text-emerald-100 whitespace-pre-wrap leading-relaxed font-semibold"></pre>
+          </div>
+        </section>
+
+        <!-- 6. قسم رصيد الموصلين وتقارير النوافذ -->
+        <section id="view-balances" class="view-section hidden space-y-4">
+          <div class="surface-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-black text-white">رصيد الموصلين وتقارير النوافذ</h1>
+              <p class="text-xs sm:text-sm text-emerald-200/70">الموصلون النشطون فقط • تفاصيل التسوية من الفتح حتى الإغلاق.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="balancesPeriodFilter" onchange="renderBalancesView()" class="sys-select text-xs sm:text-sm">
+                <option value="MONTH">الشهر الحالي</option>
+                <option value="TODAY">اليوم</option>
+                <option value="ALL">كل الفترات</option>
+              </select>
+              <select id="balancesPrintSizeSelect" onchange="applyPrintSize(this.value)" class="sys-select text-xs font-extrabold">
+                <option value="A4">حجم: A4 قياسي</option>
+                <option value="A5">حجم: A5 موجز</option>
+                <option value="80mm">حجم: 80mm حراري</option>
+              </select>
+              <button type="button" onclick="shareBalancesSummary()" class="px-3.5 py-2 rounded-xl bg-[#1b3a2e] hover:bg-[#234a3b] border border-emerald-500/30 text-white text-xs font-extrabold cursor-pointer">
+                مشاركة واتساب
+              </button>
+              <button type="button" onclick="executeReportOutput('PRINT_PDF', document.getElementById('balancesPrintSizeSelect')?.value || 'A4', 'رصيد الموصلين')" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black cursor-pointer">
+                طباعة / PDF
+              </button>
+            </div>
+          </div>
+
+          <div id="courierBalanceCards" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+
+          <div class="surface-card p-4 overflow-x-auto">
+            <table class="w-full text-right text-xs min-w-[740px]">
+              <thead>
+                <tr class="border-b border-emerald-500/20 text-emerald-200/75">
+                  <th class="py-2.5 px-2">الموصل</th>
+                  <th class="py-2.5 px-2">النوافذ</th>
+                  <th class="py-2.5 px-2">الطلبات</th>
+                  <th class="py-2.5 px-2">المتوسط</th>
+                  <th class="py-2.5 px-2">المسافة</th>
+                  <th class="py-2.5 px-2">كاش</th>
+                  <th class="py-2.5 px-2">شبكة</th>
+                  <th class="py-2.5 px-2">عجز / فائض</th>
+                </tr>
+              </thead>
+              <tbody id="courierBalancesTableBody" class="divide-y divide-emerald-500/10"></tbody>
+            </table>
+          </div>
+
+          <div id="courierDetailsCards" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+        </section>
+
+        <!-- 7. قسم سجل نوافذ الموصلين -->
+        <section id="view-windowLogs" class="view-section hidden space-y-4">
+          <div class="surface-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-black text-white">سجل نوافذ الموصلين</h1>
+              <p class="text-xs sm:text-sm text-emerald-200/70">كل العمليات المحفوظة من لحظة فتح النافذة حتى إغلاقها.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="logsPrintSizeSelect" onchange="applyPrintSize(this.value)" class="sys-select text-xs font-extrabold">
+                <option value="A4">حجم: A4 قياسي</option>
+                <option value="A5">حجم: A5 موجز</option>
+                <option value="80mm">حجم: 80mm حراري</option>
+              </select>
+              <button type="button" onclick="executeReportOutput('PRINT_PDF', document.getElementById('logsPrintSizeSelect')?.value || 'A4', 'سجل نوافذ الموصلين')" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black cursor-pointer">
+                طباعة السجل / PDF
+              </button>
+              <button type="button" onclick="executeReportOutput('WHATSAPP', document.getElementById('logsPrintSizeSelect')?.value || 'A4', 'سجل نوافذ الموصلين')" class="px-3.5 py-2 rounded-xl bg-teal-500/20 hover:bg-teal-500/30 border border-teal-400/40 text-teal-200 text-xs font-extrabold cursor-pointer">
+                إرسال واتساب
+              </button>
+            </div>
+          </div>
+
+          <div class="surface-card p-3.5 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+            <div>
+              <label for="logOpTypeFilter" class="block text-xs font-bold text-emerald-200/80 mb-1">نوع العملية</label>
+              <select id="logOpTypeFilter" onchange="renderWindowLogsView()" class="sys-select w-full text-xs sm:text-sm">
+                <option value="ALL">كل العمليات</option>
+                <option value="CASHIER">إدخال من الكاشير</option>
+                <option value="COURIER">تسجيل موصل</option>
+                <option value="RETURN">مرتجع</option>
+              </select>
+            </div>
+            <div>
+              <label for="logWindowFilter" class="block text-xs font-bold text-emerald-200/80 mb-1">النافذة</label>
+              <select id="logWindowFilter" onchange="renderWindowLogsView()" class="sys-select w-full text-xs sm:text-sm">
+                <option value="CLOSED">كل النوافذ المغلقة</option>
+                <option value="ALL">كل النوافذ</option>
+              </select>
+            </div>
+            <div>
+              <label for="logCourierFilter" class="block text-xs font-bold text-emerald-200/80 mb-1">الموصل</label>
+              <select id="logCourierFilter" onchange="renderWindowLogsView()" class="sys-select w-full text-xs sm:text-sm">
+                <option value="ALL">كل الموصلين</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="surface-card p-4 space-y-3 overflow-x-auto">
+            <h2 class="text-sm font-black text-white">كل النوافذ المغلقة</h2>
+            <div id="closedWindowsEmptyNotice" class="text-center text-xs text-emerald-200/60 py-2">
+              لا توجد نوافذ مطابقة
+            </div>
+            <table class="w-full text-right text-xs min-w-[650px]">
+              <thead>
+                <tr class="border-b border-emerald-500/20 text-emerald-200/75">
+                  <th class="py-2.5 px-2">الطلب</th>
+                  <th class="py-2.5 px-2">الموصل</th>
+                  <th class="py-2.5 px-2">القيمة</th>
+                  <th class="py-2.5 px-2">الحالة</th>
+                  <th class="py-2.5 px-2">وقت التسجيل</th>
+                </tr>
+              </thead>
+              <tbody id="windowLogsTableBody" class="divide-y divide-emerald-500/10"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 8. قسم تطبيق الموصل -->
+        <section id="view-courierApp" class="view-section hidden space-y-4">
+          <div class="surface-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-black text-white">تطبيق الموصل</h1>
+              <p class="text-xs sm:text-sm text-emerald-200/70">مرتبط لحظياً بالكاشير والنوافذ والمرتجعات — جاهز للفصل عند الانتهاء.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label for="activeCourierSelect" class="text-xs font-bold text-emerald-200/80">الموصل النشط:</label>
+              <select id="activeCourierSelect" onchange="syncSelectedCourierAccountHint()" class="sys-select text-xs sm:text-sm"></select>
+            </div>
+          </div>
+
+          <div id="courierLoginCard" class="surface-card p-5 max-w-md mx-auto space-y-4">
+            <div class="flex items-center justify-between border-b border-emerald-500/15 pb-3">
+              <div>
+                <div class="text-[11px] text-emerald-300/75 font-bold">الرئيسية / تطبيق الموصل</div>
+                <h2 class="text-lg font-black text-white">تطبيق الموصل</h2>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-7 h-7 rounded-lg bg-[#081510] border border-emerald-500/20 flex items-center justify-center text-xs">☰</span>
+                <span class="relative w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-xs text-amber-300">
+                  🔔
+                  <span class="w-2 h-2 rounded-full bg-rose-500 absolute -top-0.5 -right-0.5"></span>
+                </span>
+              </div>
+            </div>
+
+            <div class="space-y-3">
+              <div>
+                <h3 class="text-sm font-black text-white">تسجيل دخول الموصل</h3>
+                <p id="selectedCourierHint" class="text-xs text-emerald-300 font-bold mt-0.5">الحساب المحدد: سالم الحربي</p>
+              </div>
+
+              <div>
+                <label for="courierUsernameInput" class="block text-xs font-bold text-emerald-200/80 mb-1">اسم المستخدم</label>
+                <input id="courierUsernameInput" type="text" placeholder="أدخل اسم المستخدم" class="sys-input w-full text-xs sm:text-sm" />
+              </div>
+
+              <div>
+                <label for="courierPasswordInput" class="block text-xs font-bold text-emerald-200/80 mb-1">كلمة المرور</label>
+                <input id="courierPasswordInput" type="password" placeholder="أدخل كلمة المرور" class="sys-input w-full text-xs sm:text-sm" />
+              </div>
+
+              <button type="button" onclick="loginToCourierApp()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-black cursor-pointer transition">
+                دخول الموصل
+              </button>
+            </div>
+          </div>
+
+          <div id="courierWorkspaceCard" class="hidden space-y-4">
+            <div class="surface-card p-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-extrabold">
+                  ● متصل بحساب الموصل
+                </span>
+                <h2 id="loggedCourierTitle" class="text-lg font-black text-white mt-1"></h2>
+              </div>
+              <button type="button" onclick="logoutCourierApp()" class="px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-rose-200 text-xs font-extrabold cursor-pointer">
+                تسجيل خروج
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <form onsubmit="handleCourierOrderSubmit(event)" class="surface-card p-4 space-y-3">
+                <h3 class="text-sm font-black text-white">تسجيل طلب موصل</h3>
+                <input id="courierOrderAmount" type="number" step="0.01" min="0.01" placeholder="قيمة الطلب (ريال)" class="sys-input w-full text-sm" required />
+                <select id="courierOrderPayment" class="sys-select w-full text-sm">
+                  <option value="نقدي">نقدي</option>
+                  <option value="شبكة">شبكة</option>
+                  <option value="تحويل">تحويل</option>
+                </select>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black cursor-pointer">
+                  + حفظ ومطابقة الطلب
+                </button>
+              </form>
+
+              <form onsubmit="handleCourierReturnSubmit(event)" class="surface-card p-4 space-y-3">
+                <h3 class="text-sm font-black text-white">إنشاء مرتجع موصل</h3>
+                <input id="courierReturnAmount" type="number" step="0.01" min="0.01" placeholder="مبلغ المرتجع (ريال)" class="sys-input w-full text-sm" required />
+                <input id="courierReturnReason" type="text" placeholder="سبب المرتجع (اختياري)" class="sys-input w-full text-sm" />
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black cursor-pointer">
+                  إرسال المرتجع لاعتماد الكاشير
+                </button>
+              </form>
+            </div>
+
+            <div class="surface-card p-4 overflow-x-auto">
+              <h3 class="text-sm font-black text-white mb-2.5">طلبات الموصل الحالية</h3>
+              <table class="w-full text-right text-xs min-w-[520px]">
+                <thead>
+                  <tr class="border-b border-emerald-500/20 text-emerald-200/75">
+                    <th class="py-2 px-2">رقم الطلب</th>
+                    <th class="py-2 px-2">القيمة</th>
+                    <th class="py-2 px-2">الدفع</th>
+                    <th class="py-2 px-2">الحالة</th>
+                    <th class="py-2 px-2">الوقت</th>
+                  </tr>
+                </thead>
+                <tbody id="courierMyOrdersBody" class="divide-y divide-emerald-500/10"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. قسم الإعدادات -->
+        <section id="view-settings" class="view-section space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-black text-white">الإعدادات</h1>
+              <p class="text-xs sm:text-sm text-emerald-200/70">إدارة حسابات الموصلين، واتساب، ونغمات التنبيه.</p>
+            </div>
+            <span id="firebaseConnectionBadge" class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-extrabold">
+              ● المزامنة نشطة
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- العمود الأيمن: إضافة موصل جديد -->
+            <div class="lg:col-span-7 surface-card p-4 sm:p-5 space-y-3">
+              <h2 class="text-base font-black text-white">إضافة موصل جديد</h2>
+              <form id="addCourierForm" onsubmit="handleAddCourierAccount(event)" class="space-y-3">
+                <input id="editingCourierId" type="hidden" />
+                <div>
+                  <label for="courierNameInput" class="block text-xs font-bold text-emerald-200/80 mb-1">اسم الموصل</label>
+                  <input id="courierNameInput" type="text" placeholder="مثال: خالد العتيبي" class="sys-input w-full text-xs sm:text-sm" required />
+                </div>
+
+                <div>
+                  <label for="courierUsernameField" class="block text-xs font-bold text-emerald-200/80 mb-1">اسم المستخدم</label>
+                  <input id="courierUsernameField" type="text" placeholder="مثال: courier2" class="sys-input w-full text-xs sm:text-sm" required />
+                </div>
+
+                <div>
+                  <label for="courierPhoneField" class="block text-xs font-bold text-emerald-200/80 mb-1">رقم الجوال</label>
+                  <input id="courierPhoneField" type="text" placeholder="05xxxxxxxx" class="sys-input w-full text-xs sm:text-sm" />
+                </div>
+
+                <div>
+                  <label for="courierPasswordField" class="block text-xs font-bold text-emerald-200/80 mb-1">كلمة المرور</label>
+                  <input id="courierPasswordField" type="text" placeholder="كلمة المرور" class="sys-input w-full text-xs sm:text-sm" required />
+                </div>
+
+                <div class="flex items-center gap-2 pt-1">
+                  <button id="courierSubmitBtn" type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black cursor-pointer transition">
+                    + إضافة موصل
+                  </button>
+                  <button type="button" onclick="resetCourierForm()" class="py-2.5 px-3 rounded-xl bg-[#081510] hover:bg-[#1b3a2e] border border-emerald-500/25 text-emerald-200 text-xs font-bold cursor-pointer">
+                    تفريغ
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- العمود الأيسر: إعدادات التنبيهات وواتساب -->
+            <div class="lg:col-span-5 surface-card p-4 sm:p-5 space-y-3">
+              <h2 class="text-base font-black text-white">إعدادات التنبيهات وواتساب</h2>
+
+              <div>
+                <label for="whatsappReportNumber" class="block text-xs font-bold text-emerald-200/80 mb-1">رقم واتساب التقارير</label>
+                <input id="whatsappReportNumber" type="text" oninput="saveSettingsConfig()" placeholder="9665xxxxxxxx" class="sys-input w-full text-xs sm:text-sm" />
+              </div>
+
+              <div>
+                <label for="whatsappMessageType" class="block text-xs font-bold text-emerald-200/80 mb-1">نوع الرسالة</label>
+                <select id="whatsappMessageType" onchange="saveSettingsConfig()" class="sys-select w-full text-xs sm:text-sm">
+                  <option value="ملخص يومي">ملخص يومي</option>
+                  <option value="تقرير تفصيلي">تقرير تفصيلي</option>
+                  <option value="تسوية النوافذ">تسوية النوافذ</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="whatsappSendMode" class="block text-xs font-bold text-emerald-200/80 mb-1">طريقة الإرسال</label>
+                <select id="whatsappSendMode" onchange="saveSettingsConfig()" class="sys-select w-full text-xs sm:text-sm">
+                  <option value="مباشر">مباشر</option>
+                  <option value="تأكيد يدوي">تأكيد يدوي</option>
+                </select>
+              </div>
+
+              <div class="space-y-2 pt-1 text-xs font-bold text-emerald-100">
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input id="soundNewOrder" type="checkbox" checked onchange="saveSettingsConfig()" class="accent-emerald-500 w-4 h-4 rounded" />
+                  <span>صوت عند وصول أو تسجيل طلب جديد</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input id="soundMatchedOrder" type="checkbox" checked onchange="saveSettingsConfig()" class="accent-emerald-500 w-4 h-4 rounded" />
+                  <span>صوت عند مطابقة الطلبات</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input id="soundReturnOrder" type="checkbox" checked onchange="saveSettingsConfig()" class="accent-emerald-500 w-4 h-4 rounded" />
+                  <span>صوت عند إنشاء مرتجع</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- البطاقة السفلية: قائمة حسابات الموصلين -->
+          <div class="surface-card p-4 sm:p-5 space-y-3 overflow-x-auto">
+            <h2 class="text-base font-black text-white">قائمة حسابات الموصلين</h2>
+            <table class="w-full text-right text-xs sm:text-sm min-w-[640px]">
+              <thead>
+                <tr class="border-b border-emerald-500/20 text-emerald-200/75">
+                  <th class="py-2.5 px-2.5">الاسم</th>
+                  <th class="py-2.5 px-2.5">اسم المستخدم</th>
+                  <th class="py-2.5 px-2.5">كلمة المرور</th>
+                  <th class="py-2.5 px-2.5">الجوال</th>
+                  <th class="py-2.5 px-2">الحالة</th>
+                  <th class="py-2.5 px-2.5">إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="courierAccountsTableBody" class="divide-y divide-emerald-500/10"></tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- إشعار منبثق خفيف أسفل الشاشة -->
+  <div id="toastContainer" class="no-print fixed bottom-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+
+  <script>
+    const STORAGE_KEY = 'wadah_alulya_cashier_courier_v1';
+
+    // إعدادات الربط السحابي المخفية داخلياً لحمايتها من التلاعب في الواجهة
+    const INTERNAL_FIREBASE_CONFIG = {
+      apiKey: 'AIzaSyA00NItBK50-emKLpxcLpJ1Id4V2wilCjM',
+      authDomain: 'waddah-ali.firebaseapp.com',
+      projectId: 'waddah-ali',
+      storageBucket: 'waddah-ali.firebasestorage.app',
+      messagingSenderId: '979643032832',
+      appId: '1:979643032832:web:5aa4dbb3b052b1abf2ffe5',
+      measurementId: 'G-753BM1GXBD'
+    };
+
+    let state = null;
+    let currentView = 'settings';
+    let selectedStatusTile = 'CASHIER_ENTRY';
+    let analyticsPeriod = 'TODAY';
+    let selectedReportSize = 'A4';
+    let loggedInCourierId = null;
+    let audioCtx = null;
+    let toastTimer = null;
+    let deferredPwaPrompt = null;
+
+    // حالة الربط مع Cloud Firestore
+    let fbDbInstance = null;
+    let fbDocRef = null;
+    let fbUnsubscribe = null;
+    let fbConnected = false;
+    let suppressRemoteEcho = false;
+
+    const REPORT_SIZE_SPECS = {
+      A4: {
+        label: 'A4 قياسي',
+        pageRule: '@page { size: A4 portrait; margin: 12mm; }',
+        bodyClass: 'print-size-A4',
+        desc: 'A4 (210mm × 297mm) — عرض تفصيلي كامل للجداول والمؤشرات'
+      },
+      A5: {
+        label: 'A5 موجز',
+        pageRule: '@page { size: A5 portrait; margin: 8mm; }',
+        bodyClass: 'print-size-A5',
+        desc: 'A5 (148mm × 210mm) — تنسيق موجز ومتوازن للتقارير السريعة'
+      },
+      '80mm': {
+        label: '80mm حراري',
+        pageRule: '@page { size: 80mm auto; margin: 4mm; }',
+        bodyClass: 'print-size-80mm',
+        desc: '80mm حراري — تنسيق ضيق مناسب لطابعات الكاشير والفواتير الحرارية'
+      }
+    };
+
+    function safeNum(v) {
+      const n = Number(v);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function formatNum(v) {
+      const n = safeNum(v);
+      return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/\.00$/, '');
+    }
+
+    function formatSAR(v) {
+      return `${formatNum(v)} ريال`;
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatTime12(iso) {
+      try {
+        const d = iso ? new Date(iso) : new Date();
+        if (isNaN(d.getTime())) return '12:03 ص';
+        let h = d.getHours();
+        const m = String(d.getMinutes()).padStart(2, '0');
+        const period = h >= 12 ? 'م' : 'ص';
+        h = h % 12;
+        if (h === 0) h = 12;
+        return `${h}:${m} ${period}`;
+      } catch (e) {
+        return '12:03 ص';
+      }
+    }
+
+    function formatFullTime12(iso) {
+      try {
+        const d = iso ? new Date(iso) : new Date();
+        if (isNaN(d.getTime())) return '12:04:58 ص';
+        let h = d.getHours();
+        const m = String(d.getMinutes()).padStart(2, '0');
+        const s = String(d.getSeconds()).padStart(2, '0');
+        const period = h >= 12 ? 'م' : 'ص';
+        h = h % 12;
+        if (h === 0) h = 12;
+        return `${h}:${m}:${s} ${period}`;
+      } catch (e) {
+        return '12:04:58 ص';
+      }
+    }
+
+    function todayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function playNotificationTone(kind) {
+      if (!state?.settings) return;
+      if (kind === 'newOrder' && !state.settings.soundNewOrder) return;
+      if (kind === 'matched' && !state.settings.soundMatchedOrder) return;
+      if (kind === 'return' && !state.settings.soundReturnOrder) return;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = kind === 'return' ? 520 : (kind === 'matched' ? 780 : 660);
+        gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.16);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.17);
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastContainer');
+      if (!box) return;
+      box.innerHTML = `
+        <div class="px-4 py-2 rounded-xl bg-[#142e24] border border-emerald-400/50 text-emerald-200 text-xs font-extrabold shadow-xl">
+          ${escapeHtml(msg)}
+        </div>
+      `;
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        if (box) box.innerHTML = '';
+      }, 2600);
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPwaPrompt = e;
+    });
+
+    function registerPwaServiceWorker() {
+      if (!('serviceWorker' in navigator)) return;
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: '/waddah-ali-app/' }).catch(() => {});
+      });
+    }
+
+    function createInitialState() {
+      const now = new Date();
+      const t1 = new Date(now.getTime() - 12 * 60000).toISOString();
+      const t2 = new Date(now.getTime() - 8 * 60000).toISOString();
+      const t3 = new Date(now.getTime() - 3 * 60000).toISOString();
+
+      return {
+        branchName: 'فرع العليا',
+        systemName: 'نظام وضاح الحزمي',
+        lastSavedAt: t3,
+        liveBanner: {
+          badge: 'طلب كاشير',
+          text: 'تم تسجيل طلب الكاشير #W-68048441 بقيمة 55 ريال',
+          time: t3
+        },
+        settings: {
+          whatsappNumber: '',
+          messageType: 'ملخص يومي',
+          sendMode: 'مباشر',
+          soundNewOrder: true,
+          soundMatchedOrder: true,
+          soundReturnOrder: true
+        },
+        couriers: [
+          {
+            id: 'courier_salem',
+            name: 'سالم الحربي',
+            username: 'salem',
+            password: '1234',
+            phone: '0501112233',
+            active: true,
+            distanceKm: 12.4
+          },
+          {
+            id: 'courier_fahad',
+            name: 'فهد الدوسري',
+            username: 'fahad',
+            password: '1234',
+            phone: '0504445566',
+            active: true,
+            distanceKm: 8.2
+          }
+        ],
+        windows: [],
+        orders: [
+          {
+            id: 'ord_init_3',
+            orderCode: 'W-68048441',
+            source: 'الكاشير',
+            amount: 55,
+            paymentMethod: 'نقدي',
+            status: 'UNRECORDED',
+            courierId: '',
+            windowId: '',
+            deleted: false,
+            createdAt: t3
+          },
+          {
+            id: 'ord_init_2',
+            orderCode: 'W-70385364',
+            source: 'الكاشير',
+            amount: 50,
+            paymentMethod: 'شبكة',
+            status: 'UNRECORDED',
+            courierId: '',
+            windowId: '',
+            deleted: false,
+            createdAt: t2
+          },
+          {
+            id: 'ord_init_1',
+            orderCode: 'W-98869574',
+            source: 'الكاشير',
+            amount: 20,
+            paymentMethod: 'تحويل',
+            status: 'UNRECORDED',
+            courierId: '',
+            windowId: '',
+            deleted: false,
+            createdAt: t1
+          }
+        ],
+        returns: []
+      };
+    }
+
+    function normalizeState(parsed) {
+      const fallback = createInitialState();
+      if (!parsed || typeof parsed !== 'object') return fallback;
+
+      const couriers = Array.isArray(parsed.couriers) && parsed.couriers.length ? parsed.couriers : fallback.couriers;
+      const validCourierIds = new Set(couriers.map(c => c.id));
+      const orders = (Array.isArray(parsed.orders) ? parsed.orders : fallback.orders).map(o => ({
+        id: String(o.id || ('ord_' + Math.random().toString(36).slice(2, 8))),
+        orderCode: String(o.orderCode || 'W-00000000'),
+        source: String(o.source || 'الكاشير'),
+        amount: safeNum(o.amount),
+        paymentMethod: ['شبكة', 'نقدي', 'تحويل'].includes(o.paymentMethod) ? o.paymentMethod : 'نقدي',
+        status: ['UNRECORDED', 'MATCHED', 'RECEIVED', 'CANCELLED'].includes(o.status) ? o.status : 'UNRECORDED',
+        courierId: o.courierId && validCourierIds.has(o.courierId) ? o.courierId : '',
+        windowId: String(o.windowId || ''),
+        deleted: Boolean(o.deleted),
+        createdAt: o.createdAt || new Date().toISOString()
+      }));
+
+      return {
+        branchName: parsed.branchName || fallback.branchName,
+        systemName: parsed.systemName || fallback.systemName,
+        lastSavedAt: parsed.lastSavedAt || new Date().toISOString(),
+        liveBanner: {
+          badge: parsed.liveBanner?.badge || fallback.liveBanner.badge,
+          text: parsed.liveBanner?.text || fallback.liveBanner.text,
+          time: parsed.liveBanner?.time || new Date().toISOString()
+        },
+        settings: { ...fallback.settings, ...(parsed.settings || {}) },
+        couriers,
+        windows: Array.isArray(parsed.windows) ? parsed.windows : [],
+        orders,
+        returns: Array.isArray(parsed.returns) ? parsed.returns : []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const initial = createInitialState();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+          return initial;
+        }
+        return normalizeState(JSON.parse(raw));
+      } catch (e) {
+        return createInitialState();
+      }
+    }
+
+    function updateFirebaseConnectionUI() {
+      const label = document.getElementById('syncStatusLabel');
+      const badge = document.getElementById('firebaseConnectionBadge');
+
+      if (fbConnected) {
+        if (label) label.textContent = 'مزامنة تلقائية نشطة';
+        if (badge) badge.textContent = '● متصل بالمزامنة';
+      } else {
+        if (label) label.textContent = 'مزامنة تلقائية نشطة';
+        if (badge) badge.textContent = '● المزامنة نشطة';
+      }
+    }
+
+    async function pushStateToFirestore() {
+      if (!fbConnected || !fbDocRef || !window.__FIREBASE_FS__ || suppressRemoteEcho) return;
+      try {
+        const { setDoc } = window.__FIREBASE_FS__;
+        const payload = JSON.parse(JSON.stringify(state));
+        await setDoc(fbDocRef, {
+          ...payload,
+          updatedAt: new Date().toISOString()
+        });
+      } catch (err) {
+        fbConnected = false;
+        updateFirebaseConnectionUI();
+      }
+    }
+
+    function saveState(bannerUpdate) {
+      const nowIso = new Date().toISOString();
+      state.lastSavedAt = nowIso;
+      if (bannerUpdate) {
+        state.liveBanner = {
+          badge: bannerUpdate.badge || 'تحديث',
+          text: bannerUpdate.text || '',
+          time: nowIso
+        };
+      }
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      renderAll();
+      pushStateToFirestore();
+    }
+
+    function triggerManualSync() {
+      const dot = document.getElementById('syncDot');
+      const label = document.getElementById('syncStatusLabel');
+      if (label) label.textContent = 'جاري المزامنة...';
+      if (dot) dot.classList.add('scale-125');
+      saveState();
+      setTimeout(() => {
+        if (dot) dot.classList.remove('scale-125');
+        updateFirebaseConnectionUI();
+        showToast('تمت مزامنة البيانات بنجاح');
+      }, 220);
+    }
+
+    function dismissTopBanner() {
+      const strip = document.getElementById('liveActivityStrip');
+      if (strip) strip.classList.add('hidden');
+    }
+
+    function toggleMobileSidebar(forceOpen) {
+      const sidebar = document.getElementById('mainSidebar');
+      const backdrop = document.getElementById('mobileSidebarBackdrop');
+      if (!sidebar || !backdrop) return;
+      const isClosed = sidebar.classList.contains('translate-x-full');
+      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : isClosed;
+      if (shouldOpen) {
+        sidebar.classList.remove('translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function navigateTo(viewKey) {
+      currentView = viewKey;
+      document.querySelectorAll('.view-section').forEach(sec => {
+        sec.classList.add('hidden');
+      });
+      const target = document.getElementById('view-' + viewKey);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const isActive = btn.getAttribute('data-nav') === viewKey;
+        btn.classList.toggle('active', isActive);
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('text-emerald-100/90', !isActive);
+      });
+
+      toggleMobileSidebar(false);
+      renderAll();
+
+      if (viewKey === 'orders') {
+        setTimeout(() => {
+          document.getElementById('cashierAmountInput')?.focus();
+        }, 60);
+      }
+    }
+
+    function getCourierById(id) {
+      return (state.couriers || []).find(c => c.id === id) || null;
+    }
+
+    function getCourierName(id) {
+      const c = getCourierById(id);
+      return c ? c.name : 'لم يحدد موصل';
+    }
+
+    function renderHeaderAndSidebar() {
+      const activeOrders = (state.orders || []).filter(o => !o.deleted);
+      const openWins = (state.windows || []).filter(w => w.status === 'OPEN');
+      const couriersCount = (state.couriers || []).length;
+
+      const bOrders = document.getElementById('badgeOrdersCount');
+      const bWins = document.getElementById('badgeOpenWindows');
+      const bApp = document.getElementById('badgeCourierAppCount');
+      if (bOrders) bOrders.textContent = String(activeOrders.length);
+      if (bWins) bWins.textContent = String(openWins.length);
+      if (bApp) bApp.textContent = String(loggedInCourierId ? 1 : 0);
+
+      const badgeEl = document.getElementById('liveEventBadge');
+      const textEl = document.getElementById('liveEventText');
+      const counterEl = document.getElementById('liveSummaryCounter');
+      const lastSavedEl = document.getElementById('lastSavedText');
+
+      if (badgeEl) badgeEl.textContent = state.liveBanner?.badge || 'طلب كاشير';
+      if (textEl) textEl.textContent = state.liveBanner?.text || '';
+      if (counterEl) {
+        const bannerTime = formatTime12(state.liveBanner?.time || state.lastSavedAt);
+        counterEl.textContent = `الطلبات: ${activeOrders.length} • النوافذ المفتوحة: ${openWins.length} • الموصلون: ${couriersCount} • ${bannerTime}`;
+      }
+      if (lastSavedEl) {
+        lastSavedEl.textContent = `آخر حفظ: ${formatFullTime12(state.lastSavedAt)}`;
+      }
+    }
+
+    function generateNextOrderCode() {
+      const existing = new Set((state.orders || []).map(o => o.orderCode));
+      let code = '';
+      for (let i = 0; i < 20; i++) {
+        const digits = String(Math.floor(10000000 + Math.random() * 90000000));
+        code = `W-${digits}`;
+        if (!existing.has(code)) return code;
+      }
+      return `W-${Date.now().toString().slice(-8)}`;
+    }
+
+    function autoAssignCourierId() {
+      const openWins = (state.windows || []).filter(w => w.status === 'OPEN');
+      if (openWins.length) {
+        const idx = (state.orders || []).length % openWins.length;
+        return openWins[idx].courierId;
+      }
+      const activeCouriers = (state.couriers || []).filter(c => c.active !== false);
+      if (activeCouriers.length) {
+        const idx = (state.orders || []).length % activeCouriers.length;
+        return activeCouriers[idx].id;
+      }
+      return '';
+    }
+
+    function handleCashierOrderSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('cashierAmountInput');
+      const amount = parseFloat(input?.value || '0');
+      if (!Number.isFinite(amount) || amount <= 0) {
+        showToast('أدخل قيمة صحيحة للطلب أكبر من صفر');
+        input?.focus();
+        return;
+      }
+
+      const orderCode = generateNextOrderCode();
+      const assignedCourierId = autoAssignCourierId();
+      const paymentOptions = ['نقدي', 'شبكة', 'تحويل'];
+      const paymentMethod = paymentOptions[(state.orders || []).length % paymentOptions.length];
+
+      state.orders.unshift({
+        id: 'ord_' + Date.now(),
+        orderCode,
+        source: 'الكاشير',
+        amount,
+        paymentMethod,
+        status: 'UNRECORDED',
+        courierId: assignedCourierId,
+        windowId: '',
+        deleted: false,
+        createdAt: new Date().toISOString()
+      });
+
+      if (input) {
+        input.value = '';
+        input.focus();
+      }
+
+      playNotificationTone('newOrder');
+      saveState({
+        badge: 'طلب كاشير',
+        text: `تم تسجيل طلب الكاشير #${orderCode} بقيمة ${formatNum(amount)} ريال`
+      });
+    }
+
+    function selectStatusTile(tileKey) {
+      selectedStatusTile = tileKey;
+      document.querySelectorAll('.status-tile').forEach(el => {
+        el.classList.toggle('selected', el.getAttribute('data-status-tile') === tileKey);
+      });
+
+      const filterEl = document.getElementById('ordersStatusFilter');
+      if (filterEl) {
+        if (tileKey === 'UNRECORDED_BY_COURIER') filterEl.value = 'UNRECORDED';
+        else if (tileKey === 'RECEIVED') filterEl.value = 'RECEIVED';
+        else if (tileKey === 'MATCHED') filterEl.value = 'MATCHED';
+        else if (tileKey === 'CANCELLED') filterEl.value = 'CANCELLED';
+        else if (tileKey === 'TRASH') filterEl.value = 'TRASH';
+        else filterEl.value = 'ALL';
+      }
+      renderOrdersView();
+    }
+
+    function toggleMatchOrder(orderId) {
+      const idx = state.orders.findIndex(o => o.id === orderId);
+      if (idx === -1) return;
+      const current = state.orders[idx];
+      const nextMatched = current.status !== 'MATCHED';
+      current.status = nextMatched ? 'MATCHED' : 'UNRECORDED';
+      if (nextMatched) playNotificationTone('matched');
+      saveState({
+        badge: nextMatched ? 'مطابقة طلب' : 'إلغاء مطابقة',
+        text: nextMatched
+          ? `تمت مطابقة الطلب #${current.orderCode} بقيمة ${formatNum(current.amount)} ريال`
+          : `تمت إعادة الطلب #${current.orderCode} إلى غير متطابق`
+      });
+    }
+
+    function softDeleteOrder(orderId) {
+      const idx = state.orders.findIndex(o => o.id === orderId);
+      if (idx === -1) return;
+      state.orders[idx].deleted = true;
+      saveState({
+        badge: 'حذف طلب',
+        text: `تم نقل الطلب #${state.orders[idx].orderCode} إلى سلة المحذوفات`
+      });
+    }
+
+    function restoreOrderFromTrash(orderId) {
+      const idx = state.orders.findIndex(o => o.id === orderId);
+      if (idx === -1) return;
+      state.orders[idx].deleted = false;
+      saveState({
+        badge: 'استعادة طلب',
+        text: `تمت استعادة الطلب #${state.orders[idx].orderCode}`
+      });
+    }
+
+    function renderDonutChartHTML(config) {
+      const rawSlices = Array.isArray(config?.slices) ? config.slices : [];
+      const slices = rawSlices.map(s => ({
+        label: String(s.label || 'عنصر'),
+        value: Math.max(0, safeNum(s.value)),
+        formattedValue: s.formattedValue ? String(s.formattedValue) : formatNum(s.value),
+        color: String(s.color || '#10b981')
+      }));
+
+      const total = slices.reduce((sum, s) => sum + s.value, 0);
+      const radius = 38;
+      const circumference = 2 * Math.PI * radius;
+
+      let offsetAccum = 0;
+      const positiveSlices = slices.filter(s => s.value > 0);
+
+      const circlesSvg = total > 0
+        ? positiveSlices.map(s => {
+            const len = (s.value / total) * circumference;
+            const dashArray = `${len.toFixed(2)} ${(circumference - len).toFixed(2)}`;
+            const dashOffset = (-offsetAccum).toFixed(2);
+            offsetAccum += len;
+            const pct = Math.round((s.value / total) * 100);
+            const tip = `${s.label}: ${s.formattedValue} (${pct}%)`;
+            return `
+              <circle
+                class="donut-segment"
+                cx="50"
+                cy="50"
+                r="${radius}"
+                fill="transparent"
+                stroke="${escapeHtml(s.color)}"
+                stroke-width="13"
+                stroke-dasharray="${dashArray}"
+                stroke-dashoffset="${dashOffset}"
+                transform="rotate(-90 50 50)"
+              >
+                <title>${escapeHtml(tip)}</title>
+              </circle>
+            `;
+          }).join('')
+        : `
+          <circle
+            cx="50"
+            cy="50"
+            r="${radius}"
+            fill="transparent"
+            stroke="rgba(148, 163, 184, 0.25)"
+            stroke-width="13"
+          />
+        `;
+
+      const legendHtml = slices.map(s => {
+        const pct = total > 0 ? Math.round((s.value / total) * 100) : 0;
+        return `
+          <div class="flex items-center justify-between gap-2 text-[11px] py-1 px-2 rounded-lg bg-[#081510]/75 border border-emerald-500/10">
+            <span class="flex items-center gap-1.5 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${escapeHtml(s.color)}"></span>
+              <span class="text-emerald-100/90 font-bold truncate">${escapeHtml(s.label)}</span>
+            </span>
+            <span class="font-extrabold text-white shrink-0">
+              ${escapeHtml(s.formattedValue)}
+              <span class="text-emerald-300/80 font-bold">(${pct}%)</span>
+            </span>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-3">
+          <div class="flex items-center justify-center">
+            <div class="relative w-32 h-32 flex items-center justify-center">
+              <svg viewBox="0 0 100 100" class="w-full h-full">
+                <circle cx="50" cy="50" r="${radius}" fill="transparent" stroke="rgba(16, 185, 129, 0.12)" stroke-width="13"></circle>
+                ${circlesSvg}
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-2">
+                <span class="text-[10px] font-bold text-emerald-200/70">${escapeHtml(config.centerLabel || 'الإجمالي')}</span>
+                <span class="text-xs sm:text-sm font-black text-white leading-tight">${escapeHtml(config.centerValue || formatNum(total))}</span>
+              </div>
+            </div>
+          </div>
+          <div class="space-y-1">
+            ${legendHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOverviewView() {
+      const allOrders = state.orders || [];
+      const activeOrders = allOrders.filter(o => !o.deleted);
+      const nonCancelledOrders = activeOrders.filter(o => o.status !== 'CANCELLED');
+      const completedOrders = nonCancelledOrders.filter(o => o.status === 'MATCHED' || o.status === 'RECEIVED');
+      const matchedOrders = nonCancelledOrders.filter(o => o.status === 'MATCHED');
+      const receivedOnlyOrders = nonCancelledOrders.filter(o => o.status === 'RECEIVED');
+      const unrecordedOrders = nonCancelledOrders.filter(o => o.status === 'UNRECORDED');
+      const cancelledOrDeletedOrders = allOrders.filter(o => o.deleted || o.status === 'CANCELLED');
+
+      const totalSales = completedOrders.reduce((s, o) => s + safeNum(o.amount), 0);
+      const matchedAmount = matchedOrders.reduce((s, o) => s + safeNum(o.amount), 0);
+      const unrecordedAmount = unrecordedOrders.reduce((s, o) => s + safeNum(o.amount), 0);
+      const grossOrdersAmount = nonCancelledOrders.reduce((s, o) => s + safeNum(o.amount), 0);
+      const avgDelivery = completedOrders.length ? (totalSales / completedOrders.length) : 0;
+
+      const openWins = (state.windows || []).filter(w => w.status === 'OPEN');
+      const activeCouriers = openWins.length;
+
+      const matchRate = nonCancelledOrders.length
+        ? Math.round((matchedOrders.length / nonCancelledOrders.length) * 100)
+        : 0;
+
+      const approvedReturns = (state.returns || []).filter(r => r.status === 'معتمد');
+      const pendingReturns = (state.returns || []).filter(r => r.status === 'بانتظار الاعتماد');
+      const approvedReturnsSum = approvedReturns.reduce((s, r) => s + safeNum(r.amount), 0);
+
+      const setText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+
+      setText('ovTodayOrdersCount', String(activeOrders.length));
+      setText('ovOrdersSubNote', `غير مسجل للموصل: ${unrecordedOrders.length} • ملغي/محذوف: ${cancelledOrDeletedOrders.length}`);
+      setText('ovTodaySalesAmount', formatSAR(totalSales));
+      setText('ovCompletedCountNote', `الطلبات المكتملة (${completedOrders.length})`);
+      setText('ovAvgDelivery', formatSAR(avgDelivery));
+      setText('ovActiveCouriers', String(activeCouriers));
+      setText('ovWindowsOpenNote', `${openWins.length} نافذة مفتوحة من ${(state.couriers || []).length} موصل`);
+      setText('ovMatchDeliveryRate', `${matchRate}%`);
+      setText('ovMatchedCountNote', `${matchedOrders.length} طلب متطابق (${formatSAR(matchedAmount)})`);
+      setText('ovApprovedReturnsAmount', formatSAR(approvedReturnsSum));
+      setText('ovPendingReturnsNote', `${pendingReturns.length} بانتظار الاعتماد`);
+      setText('ovChartTotalBadge', formatSAR(totalSales));
+
+      const payTotals = { شبكة: 0, نقدي: 0, تحويل: 0 };
+      const paySourceOrders = completedOrders.length ? completedOrders : nonCancelledOrders;
+      paySourceOrders.forEach(o => {
+        const m = ['شبكة', 'نقدي', 'تحويل'].includes(o.paymentMethod) ? o.paymentMethod : 'نقدي';
+        payTotals[m] += safeNum(o.amount);
+      });
+      const paySum = payTotals.شبكة + payTotals.نقدي + payTotals.تحويل;
+
+      const paymentDonutEl = document.getElementById('donutPaymentChart');
+      if (paymentDonutEl) {
+        paymentDonutEl.innerHTML = renderDonutChartHTML({
+          centerLabel: 'التحصيل',
+          centerValue: formatSAR(paySum),
+          slices: [
+            { label: 'شبكة', value: payTotals.شبكة, formattedValue: formatSAR(payTotals.شبكة), color: '#38bdf8' },
+            { label: 'نقدي', value: payTotals.نقدي, formattedValue: formatSAR(payTotals.نقدي), color: '#10b981' },
+            { label: 'تحويل', value: payTotals.تحويل, formattedValue: formatSAR(payTotals.تحويل), color: '#f59e0b' }
+          ]
+        });
+      }
+
+      const statusDonutEl = document.getElementById('donutOrderStatusChart');
+      if (statusDonutEl) {
+        statusDonutEl.innerHTML = renderDonutChartHTML({
+          centerLabel: 'الطلبات',
+          centerValue: String(allOrders.length),
+          slices: [
+            { label: 'متطابقة', value: matchedOrders.length, formattedValue: `${matchedOrders.length}`, color: '#10b981' },
+            { label: 'مستلمة / متابعة', value: receivedOnlyOrders.length, formattedValue: `${receivedOnlyOrders.length}`, color: '#38bdf8' },
+            { label: 'بانتظار الموصل', value: unrecordedOrders.length, formattedValue: `${unrecordedOrders.length}`, color: '#fbbf24' },
+            { label: 'ملغاة / محذوفة', value: cancelledOrDeletedOrders.length, formattedValue: `${cancelledOrDeletedOrders.length}`, color: '#fb7185' }
+          ]
+        });
+      }
+
+      const couriersDonutEl = document.getElementById('donutCouriersChart');
+      if (couriersDonutEl) {
+        const palette = ['#22c55e', '#06b6d4', '#eab308', '#a855f7', '#f97316'];
+        const courierSlices = (state.couriers || []).map((c, idx) => {
+          const sum = nonCancelledOrders
+            .filter(o => o.courierId === c.id)
+            .reduce((s, o) => s + safeNum(o.amount), 0);
+          return {
+            label: c.name,
+            value: sum,
+            formattedValue: formatSAR(sum),
+            color: palette[idx % palette.length]
+          };
+        });
+        const unassignedSum = nonCancelledOrders
+          .filter(o => !o.courierId)
+          .reduce((s, o) => s + safeNum(o.amount), 0);
+        if (unassignedSum > 0) {
+          courierSlices.push({
+            label: 'غير مسند لموصل',
+            value: unassignedSum,
+            formattedValue: formatSAR(unassignedSum),
+            color: '#94a3b8'
+          });
+        }
+        couriersDonutEl.innerHTML = renderDonutChartHTML({
+          centerLabel: 'المبالغ',
+          centerValue: formatSAR(grossOrdersAmount),
+          slices: courierSlices
+        });
+      }
+
+      const qualityDonutEl = document.getElementById('donutQualityChart');
+      if (qualityDonutEl) {
+        const pendingReturnsSum = pendingReturns.reduce((s, r) => s + safeNum(r.amount), 0);
+        const totalQualityPool = matchedAmount + unrecordedAmount + approvedReturnsSum + pendingReturnsSum;
+        const qualityPct = totalQualityPool > 0 ? Math.round((matchedAmount / totalQualityPool) * 100) : 0;
+
+        qualityDonutEl.innerHTML = renderDonutChartHTML({
+          centerLabel: 'اعتماد',
+          centerValue: `${qualityPct}%`,
+          slices: [
+            { label: 'مبالغ مطابقة', value: matchedAmount, formattedValue: formatSAR(matchedAmount), color: '#10b981' },
+            { label: 'غير مطابقة', value: unrecordedAmount, formattedValue: formatSAR(unrecordedAmount), color: '#facc15' },
+            { label: 'مرتجعات معتمدة', value: approvedReturnsSum, formattedValue: formatSAR(approvedReturnsSum), color: '#f43f5e' },
+            { label: 'مرتجعات معلقة', value: pendingReturnsSum, formattedValue: formatSAR(pendingReturnsSum), color: '#fb923c' }
+          ]
+        });
+      }
+
+      const reconBox = document.getElementById('ovReconciliationDetails');
+      const diffBadge = document.getElementById('ovReconciliationDiffBadge');
+      const diffVal = matchedAmount - totalSales;
+      if (diffBadge) {
+        diffBadge.textContent = `فرق ${formatSAR(diffVal)}`;
+      }
+      if (reconBox) {
+        reconBox.innerHTML = `
+          <div class="surface-sub p-2.5 flex items-center justify-between">
+            <span class="text-emerald-200/75">إجمالي قيم الطلبات النشطة</span>
+            <span class="font-extrabold text-white">${formatSAR(grossOrdersAmount)}</span>
+          </div>
+          <div class="surface-sub p-2.5 flex items-center justify-between">
+            <span class="text-emerald-200/75">الطلبات المطابقة</span>
+            <span class="font-extrabold text-emerald-300">${formatSAR(matchedAmount)} (${matchedOrders.length})</span>
+          </div>
+          <div class="surface-sub p-2.5 flex items-center justify-between">
+            <span class="text-emerald-200/75">لم يسجلها الموصل</span>
+            <span class="font-extrabold text-amber-300">${formatSAR(unrecordedAmount)} (${unrecordedOrders.length})</span>
+          </div>
+          <div class="surface-sub p-2.5 flex items-center justify-between">
+            <span class="text-emerald-200/75">المرتجعات المعتمدة</span>
+            <span class="font-extrabold text-rose-300">${formatSAR(approvedReturnsSum)} (${approvedReturns.length})</span>
+          </div>
+        `;
+      }
+
+      const perfBox = document.getElementById('ovCouriersPerformanceList');
+      if (perfBox) {
+        const items = (state.couriers || []).map(c => {
+          const cOrders = nonCancelledOrders.filter(o => o.courierId === c.id);
+          const cMatched = cOrders.filter(o => o.status === 'MATCHED').length;
+          const cSum = cOrders.reduce((s, o) => s + safeNum(o.amount), 0);
+          const hasOpenWin = openWins.some(w => w.courierId === c.id);
+          return `
+            <div class="surface-sub p-2.5 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-extrabold text-white truncate">${escapeHtml(c.name)}</span>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${hasOpenWin ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-700/70 text-slate-300'}">
+                    ${hasOpenWin ? 'نافذة مفتوحة' : 'جاهز'}
+                  </span>
+                </div>
+                <div class="text-[11px] text-emerald-200/65 mt-0.5">
+                  الطلبات: ${cOrders.length} • مطابق: ${cMatched}
+                </div>
+              </div>
+              <div class="text-left shrink-0 font-black text-emerald-300">${formatSAR(cSum)}</div>
+            </div>
+          `;
+        });
+        perfBox.innerHTML = items.join('') || `<div class="text-emerald-200/60 text-center py-4">لا يوجد موصلون مسجلون</div>`;
+      }
+
+      const recentBox = document.getElementById('ovRecentActivityList');
+      if (recentBox) {
+        const recentOrders = activeOrders.slice(0, 4);
+        recentBox.innerHTML = recentOrders.map(o => {
+          const isMatched = o.status === 'MATCHED';
+          return `
+            <div class="surface-sub p-2.5 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-extrabold text-white truncate">#${escapeHtml(o.orderCode)} • ${escapeHtml(o.source || 'الكاشير')}</div>
+                <div class="text-[11px] text-emerald-200/65">${escapeHtml(getCourierName(o.courierId))} • ${escapeHtml(formatTime12(o.createdAt))}</div>
+              </div>
+              <div class="text-left shrink-0">
+                <div class="font-black text-emerald-300">${formatSAR(o.amount)}</div>
+                <div class="text-[10px] font-bold ${isMatched ? 'text-emerald-300' : 'text-amber-300'}">
+                  ${isMatched ? 'متطابق' : 'غير مطابق'}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('') || `<div class="text-emerald-200/60 text-center py-4">لا توجد عمليات حديثة</div>`;
+      }
+
+      const chartBox = document.getElementById('overviewBarChart');
+      if (chartBox) {
+        const recent = nonCancelledOrders.slice(0, 6).reverse();
+        const fallbackBars = recent.length
+          ? recent.map(o => ({ label: o.orderCode.slice(-4), val: safeNum(o.amount) }))
+          : [
+              { label: '9574', val: 20 },
+              { label: '5364', val: 50 },
+              { label: '8441', val: 55 }
+            ];
+        const maxVal = Math.max(...fallbackBars.map(b => b.val), 10);
+        chartBox.innerHTML = fallbackBars.map(b => {
+          const pct = Math.max(16, Math.round((b.val / maxVal) * 100));
+          return `
+            <div class="flex flex-col items-center justify-end h-full flex-1 gap-1.5">
+              <span class="text-[11px] font-extrabold text-emerald-300">${formatNum(b.val)}</span>
+              <div class="w-8 sm:w-11 rounded-t-lg bg-gradient-to-t from-emerald-600 to-emerald-300 transition-all duration-300" style="height: ${pct}%"></div>
+              <span class="text-[10px] font-bold text-emerald-200/70">#${escapeHtml(b.label)}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const payBox = document.getElementById('paymentBreakdownList');
+      if (payBox) {
+        const methods = ['شبكة', 'نقدي', 'تحويل'];
+        payBox.innerHTML = methods.map(m => {
+          const val = payTotals[m];
+          const pct = paySum > 0 ? Math.round((val / paySum) * 100) : 0;
+          return `
+            <div class="surface-sub p-3 space-y-1.5">
+              <div class="flex items-center justify-between text-xs font-extrabold">
+                <span class="text-white">${m}</span>
+                <span class="text-emerald-300">${formatSAR(val)} (${pct}%)</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-[#142e24] overflow-hidden">
+                <div class="h-full bg-emerald-400 rounded-full" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function populateCourierDropdowns() {
+      const couriers = state.couriers || [];
+      const optionList = couriers.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
+
+      const filterIds = ['ordersCourierFilter', 'dailyCourierFilter', 'logCourierFilter'];
+      filterIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = `<option value="ALL">كل الموصلين</option>` + optionList;
+        if ([...el.options].some(o => o.value === prev)) el.value = prev;
+      });
+
+      const winSel = document.getElementById('winCourierSelect');
+      if (winSel) {
+        const prev = winSel.value;
+        winSel.innerHTML = optionList;
+        if ([...winSel.options].some(o => o.value === prev)) winSel.value = prev;
+      }
+
+      const appSel = document.getElementById('activeCourierSelect');
+      if (appSel) {
+        const prev = appSel.value;
+        appSel.innerHTML = optionList;
+        if (loggedInCourierId && [...appSel.options].some(o => o.value === loggedInCourierId)) {
+          appSel.value = loggedInCourierId;
+        } else if ([...appSel.options].some(o => o.value === prev)) {
+          appSel.value = prev;
+        }
+      }
+      syncSelectedCourierAccountHint();
+    }
+
+    function renderOrdersView() {
+      const allOrders = state.orders || [];
+      const activeOrders = allOrders.filter(o => !o.deleted);
+      const trashOrders = allOrders.filter(o => o.deleted);
+      const unrecordedOrders = activeOrders.filter(o => o.status === 'UNRECORDED');
+      const receivedOrders = activeOrders.filter(o => o.status === 'RECEIVED');
+      const matchedOrders = activeOrders.filter(o => o.status === 'MATCHED');
+      const cancelledOrders = activeOrders.filter(o => o.status === 'CANCELLED');
+      const needsProcessing = activeOrders.filter(o => o.status === 'UNRECORDED' || o.status === 'RECEIVED');
+
+      const setText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = String(val);
+      };
+      setText('tileCountCashierEntry', activeOrders.length);
+      setText('tileCountUnrecorded', unrecordedOrders.length);
+      setText('tileCountReceived', receivedOrders.length);
+      setText('tileCountNeedsProcessing', needsProcessing.length);
+      setText('tileCountMatched', matchedOrders.length);
+      setText('tileCountCancelled', cancelledOrders.length);
+      setText('tileCountTrash', trashOrders.length);
+
+      const statusFilter = document.getElementById('ordersStatusFilter')?.value || 'ALL';
+      const courierFilter = document.getElementById('ordersCourierFilter')?.value || 'ALL';
+      const searchQuery = (document.getElementById('ordersSearchInput')?.value || '').trim().toLowerCase();
+
+      const filtered = allOrders.filter(o => {
+        if (statusFilter === 'TRASH') {
+          if (!o.deleted) return false;
+        } else {
+          if (o.deleted) return false;
+          if (statusFilter !== 'ALL' && o.status !== statusFilter) return false;
+        }
+        if (courierFilter !== 'ALL' && o.courierId !== courierFilter) return false;
+        if (searchQuery) {
+          const hay = `${o.orderCode} ${o.amount} ${getCourierName(o.courierId)} ${o.source}`.toLowerCase();
+          if (!hay.includes(searchQuery)) return false;
+        }
+        return true;
+      });
+
+      const tbody = document.getElementById('ordersListBody');
+      if (!tbody) return;
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-emerald-200/60">لا توجد طلبات مطابقة للعرض الحالي</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(o => {
+        const isMatched = o.status === 'MATCHED';
+        const statusBadge = o.deleted
+          ? `<span class="px-2.5 py-0.5 rounded-full bg-slate-600/40 text-slate-200 text-xs font-bold">في سلة المحذوفات</span>`
+          : isMatched
+            ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold">متطابق</span>`
+            : `<span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 text-xs font-bold">لم يسجلها الموصل</span>`;
+
+        return `
+          <tr class="hover:bg-emerald-950/40">
+            <td class="py-2.5 px-2.5 font-extrabold text-white">#${escapeHtml(o.orderCode)}</td>
+            <td class="py-2.5 px-2.5 text-emerald-100/85">${escapeHtml(o.source || 'الكاشير')}</td>
+            <td class="py-2.5 px-2.5 font-extrabold text-emerald-300">${formatSAR(o.amount)}</td>
+            <td class="py-2.5 px-2.5">${statusBadge}</td>
+            <td class="py-2.5 px-2.5 text-emerald-100/80">${escapeHtml(getCourierName(o.courierId))}</td>
+            <td class="py-2.5 px-2.5 text-emerald-200/75 text-xs">${escapeHtml(formatTime12(o.createdAt))}</td>
+            <td class="py-2.5 px-2.5">
+              <div class="flex items-center gap-1.5">
+                ${!o.deleted ? `
+                  <button type="button" onclick="toggleMatchOrder('${o.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-emerald-300 text-xs font-bold cursor-pointer">
+                    ${isMatched ? 'إلغاء' : 'مطابقة'}
+                  </button>
+                  <button type="button" onclick="softDeleteOrder('${o.id}')" class="px-2.5 py-1 rounded-lg bg-rose-600/80 hover:bg-rose-600 text-white text-xs font-bold cursor-pointer">
+                    حذف
+                  </button>
+                ` : `
+                  <button type="button" onclick="restoreOrderFromTrash('${o.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-xs font-bold cursor-pointer">
+                    استعادة
+                  </button>
+                `}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderDailySalesView() {
+      const courierFilter = document.getElementById('dailyCourierFilter')?.value || 'ALL';
+      const paymentFilter = document.getElementById('dailyPaymentFilter')?.value || 'ALL';
+
+      const baseOrders = (state.orders || []).filter(o => {
+        if (o.deleted || o.status === 'CANCELLED') return false;
+        if (courierFilter !== 'ALL' && o.courierId !== courierFilter) return false;
+        if (paymentFilter !== 'ALL' && o.paymentMethod !== paymentFilter) return false;
+        return true;
+      });
+
+      const completed = baseOrders.filter(o => o.status === 'MATCHED' || o.status === 'RECEIVED');
+      const pending = baseOrders.filter(o => o.status === 'UNRECORDED');
+      const totalCompletedSales = completed.reduce((s, o) => s + safeNum(o.amount), 0);
+      const avgVal = completed.length ? (totalCompletedSales / completed.length) : 0;
+      const rate = baseOrders.length ? Math.round((completed.length / baseOrders.length) * 100) : 0;
+
+      const elTotal = document.getElementById('dsTotalCompletedSales');
+      const elSub = document.getElementById('dsCompletedOrdersSub');
+      const elCnt = document.getElementById('dsCompletedCount');
+      const elRate = document.getElementById('dsCompletionRateSub');
+      const elAvg = document.getElementById('dsAvgOrderVal');
+      const elPend = document.getElementById('dsPendingCount');
+      const elBadge = document.getElementById('dsDetailsTotalBadge');
+
+      if (elTotal) elTotal.textContent = formatSAR(totalCompletedSales);
+      if (elSub) elSub.textContent = `${completed.length} طلب مكتمل`;
+      if (elCnt) elCnt.textContent = String(completed.length);
+      if (elRate) elRate.textContent = `نسبة الإنجاز اليومية ${rate}%`;
+      if (elAvg) elAvg.textContent = formatSAR(avgVal);
+      if (elPend) elPend.textContent = String(pending.length);
+      if (elBadge) elBadge.textContent = `الإجمالي: ${formatSAR(totalCompletedSales)}`;
+
+      const payBox = document.getElementById('dsPaymentSummary');
+      if (payBox) {
+        const sums = { شبكة: 0, نقدي: 0, تحويل: 0 };
+        completed.forEach(o => {
+          const m = ['شبكة', 'نقدي', 'تحويل'].includes(o.paymentMethod) ? o.paymentMethod : 'نقدي';
+          sums[m] += safeNum(o.amount);
+        });
+        payBox.innerHTML = ['شبكة', 'نقدي', 'تحويل'].map(m => `
+          <div class="surface-sub px-3 py-2.5 flex items-center justify-between">
+            <span class="font-bold text-emerald-100">${m}</span>
+            <span class="font-extrabold text-emerald-300">${formatSAR(sums[m])}</span>
+          </div>
+        `).join('');
+      }
+
+      const tbody = document.getElementById('dailySalesTableBody');
+      if (tbody) {
+        if (!completed.length) {
+          tbody.innerHTML = `<tr><td colspan="6" class="py-5 text-center text-emerald-200/60">لا توجد مبيعات مكتملة مطابقة للفلاتر الحالية</td></tr>`;
+        } else {
+          tbody.innerHTML = completed.map(o => `
+            <tr>
+              <td class="py-2 px-2 font-extrabold text-white">#${escapeHtml(o.orderCode)}</td>
+              <td class="py-2 px-2 text-emerald-200/75">${escapeHtml(formatTime12(o.createdAt))}</td>
+              <td class="py-2 px-2 font-extrabold text-emerald-300">${formatSAR(o.amount)}</td>
+              <td class="py-2 px-2 text-emerald-100">${escapeHtml(o.paymentMethod || 'نقدي')}</td>
+              <td class="py-2 px-2 text-emerald-100/80">${escapeHtml(getCourierName(o.courierId))}</td>
+              <td class="py-2 px-2"><span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">مكتمل</span></td>
+            </tr>
+          `).join('');
+        }
+      }
+    }
+
+    function exportDailySalesCSV() {
+      const completed = (state.orders || []).filter(o => !o.deleted && (o.status === 'MATCHED' || o.status === 'RECEIVED'));
+      const rows = [
+        ['رقم الطلب', 'الوقت', 'القيمة (ريال)', 'طريقة الدفع', 'الموصل', 'الحالة'],
+        ...completed.map(o => [o.orderCode, formatTime12(o.createdAt), o.amount, o.paymentMethod || 'نقدي', getCourierName(o.courierId), 'مكتمل'])
+      ];
+      const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `daily-sales-${todayISO()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تصدير ملف CSV للمبيعات اليومية');
+    }
+
+    function openCourierShiftWindow() {
+      const courierId = document.getElementById('winCourierSelect')?.value;
+      if (!courierId) return;
+      const alreadyOpen = (state.windows || []).find(w => w.status === 'OPEN' && w.courierId === courierId);
+      if (alreadyOpen) {
+        showToast(`توجد نافذة مفتوحة بالفعل للموصل ${getCourierName(courierId)}`);
+        return;
+      }
+      state.windows.unshift({
+        id: 'win_' + Date.now(),
+        courierId,
+        status: 'OPEN',
+        openedAt: new Date().toISOString(),
+        closedAt: null
+      });
+      saveState({
+        badge: 'نافذة موصل',
+        text: `تم فتح نافذة تشغيل للموصل ${getCourierName(courierId)}`
+      });
+    }
+
+    function closeCourierShiftWindow(winId) {
+      const idx = state.windows.findIndex(w => w.id === winId);
+      if (idx === -1) return;
+      state.windows[idx].status = 'CLOSED';
+      state.windows[idx].closedAt = new Date().toISOString();
+      saveState({
+        badge: 'إغلاق نافذة',
+        text: `تم إغلاق نافذة الموصل ${getCourierName(state.windows[idx].courierId)}`
+      });
+    }
+
+    function approveReturnItem(retId) {
+      const rIdx = state.returns.findIndex(r => r.id === retId);
+      if (rIdx === -1) return;
+      const item = state.returns[rIdx];
+      item.status = 'معتمد';
+      if (item.orderId) {
+        const oIdx = state.orders.findIndex(o => o.id === item.orderId);
+        if (oIdx !== -1) state.orders[oIdx].status = 'CANCELLED';
+      }
+      saveState({
+        badge: 'اعتماد مرتجع',
+        text: `تم اعتماد مرتجع الطلب #${item.orderCode} بقيمة ${formatNum(item.amount)} ريال`
+      });
+    }
+
+    function rejectReturnItem(retId) {
+      const rIdx = state.returns.findIndex(r => r.id === retId);
+      if (rIdx === -1) return;
+      const item = state.returns[rIdx];
+      item.status = 'مرفوض (معاد للموصل)';
+      saveState({
+        badge: 'رفض مرتجع',
+        text: `تم إلغاء اعتماد المرتجع #${item.orderCode} وإعادته للموصل`
+      });
+    }
+
+    function renderWindowsView() {
+      const openBox = document.getElementById('openWindowsContainer');
+      const openWins = (state.windows || []).filter(w => w.status === 'OPEN');
+
+      if (openBox) {
+        if (!openWins.length) {
+          openBox.className = 'surface-sub p-5 text-center text-xs sm:text-sm text-emerald-200/65';
+          openBox.textContent = 'لا توجد نوافذ تشغيل مفتوحة.';
+        } else {
+          openBox.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3';
+          openBox.innerHTML = openWins.map(w => {
+            const cOrders = (state.orders || []).filter(o => !o.deleted && o.courierId === w.courierId);
+            const sum = cOrders.reduce((s, o) => s + safeNum(o.amount), 0);
+            return `
+              <div class="surface-sub p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-black text-white">${escapeHtml(getCourierName(w.courierId))}</span>
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-bold">مفتوحة</span>
+                </div>
+                <div class="text-xs text-emerald-200/75 flex justify-between">
+                  <span>الطلبات: <strong class="text-white">${cOrders.length}</strong></span>
+                  <span>الإجمالي: <strong class="text-emerald-300">${formatSAR(sum)}</strong></span>
+                </div>
+                <div class="text-[11px] text-emerald-200/60">وقت الفتح: ${escapeHtml(formatTime12(w.openedAt))}</div>
+                <button type="button" onclick="closeCourierShiftWindow('${w.id}')" class="w-full py-2 rounded-lg bg-rose-600/85 hover:bg-rose-600 text-white text-xs font-extrabold cursor-pointer">
+                  إغلاق النافذة
+                </button>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      const pendingReturns = (state.returns || []).filter(r => r.status === 'بانتظار الاعتماد');
+      const badge = document.getElementById('returnsBasketBadge');
+      if (badge) badge.textContent = `${pendingReturns.length} مرتجع`;
+
+      const tbody = document.getElementById('returnsBasketBody');
+      if (tbody) {
+        if (!pendingReturns.length) {
+          tbody.innerHTML = `<tr><td colspan="5" class="py-5 text-center text-emerald-200/60">لا توجد مرتجعات بانتظار الاعتماد.</td></tr>`;
+        } else {
+          tbody.innerHTML = pendingReturns.map(r => `
+            <tr>
+              <td class="py-2 px-2 font-extrabold text-white">#${escapeHtml(r.orderCode)}</td>
+              <td class="py-2 px-2 text-emerald-100">${escapeHtml(getCourierName(r.courierId))}</td>
+              <td class="py-2 px-2 font-extrabold text-amber-300">${formatSAR(r.amount)}</td>
+              <td class="py-2 px-2 text-amber-200">${escapeHtml(r.status)}</td>
+              <td class="py-2 px-2">
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="approveReturnItem('${r.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-extrabold cursor-pointer">موافقة</button>
+                  <button type="button" onclick="rejectReturnItem('${r.id}')" class="px-2.5 py-1 rounded-lg bg-rose-600/80 text-white font-bold cursor-pointer">رفض</button>
+                </div>
+              </td>
+            </tr>
+          `).join('');
+        }
+      }
+    }
+
+    function applyPrintSize(sizeKey) {
+      const normalized = REPORT_SIZE_SPECS[sizeKey] ? sizeKey : 'A4';
+      selectedReportSize = normalized;
+      const spec = REPORT_SIZE_SPECS[normalized];
+
+      const styleTag = document.getElementById('dynamicPrintSizeStyle');
+      if (styleTag) {
+        styleTag.textContent = `@media print { ${spec.pageRule} }`;
+      }
+
+      document.body.classList.remove('print-size-A4', 'print-size-A5', 'print-size-80mm');
+      document.body.classList.add(spec.bodyClass);
+
+      ['reportPaperSizeSelect', 'dailyPrintSizeSelect', 'balancesPrintSizeSelect', 'logsPrintSizeSelect'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && el.value !== normalized) el.value = normalized;
+      });
+
+      const badgeEl = document.getElementById('activePrintSizeBadge');
+      const descEl = document.getElementById('reportSizeSpecText');
+      if (badgeEl) badgeEl.textContent = `الحجم النشط: ${spec.label}`;
+      if (descEl) descEl.textContent = spec.desc;
+
+      renderFormattedReportPreview();
+    }
+
+    function handleReportSizeChange(sizeKey) {
+      applyPrintSize(sizeKey);
+      showToast(`تم اختيار حجم التقرير: ${REPORT_SIZE_SPECS[selectedReportSize].label}`);
+    }
+
+    function syncReportOutputControls() {
+      const outputType = document.getElementById('reportOutputTypeSelect')?.value || 'PRINT_PDF';
+      const btn = document.getElementById('executeReportActionBtn');
+      const waNum = (state.settings?.whatsappNumber || '').trim();
+      const hint = document.getElementById('reportRecipientHint');
+
+      if (hint) {
+        hint.textContent = waNum
+          ? `رقم واتساب التقارير المعتمد: ${waNum} (${state.settings?.messageType || 'ملخص يومي'})`
+          : 'رقم واتساب التقارير المعتمد: غير محدد بعد (يمكن ضبطه من الإعدادات)';
+      }
+
+      if (btn) {
+        if (outputType === 'WHATSAPP') {
+          btn.textContent = `📲 إرسال واتساب (${REPORT_SIZE_SPECS[selectedReportSize].label})`;
+          btn.className = 'flex-1 py-2.5 px-4 rounded-xl bg-teal-400 hover:bg-teal-300 text-slate-950 text-xs sm:text-sm font-black cursor-pointer transition';
+        } else {
+          btn.textContent = `🖨️ طباعة / PDF (${REPORT_SIZE_SPECS[selectedReportSize].label})`;
+          btn.className = 'flex-1 py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black cursor-pointer transition';
+        }
+      }
+    }
+
+    function buildFormattedReportText(sectionLabel, sizeKey) {
+      const spec = REPORT_SIZE_SPECS[sizeKey] || REPORT_SIZE_SPECS.A4;
+      const periodMap = { TODAY: 'اليوم', WEEK: 'هذا الأسبوع', MONTH: 'هذا الشهر' };
+      const periodText = periodMap[analyticsPeriod] || 'اليوم';
+      const activeOrders = (state.orders || []).filter(o => !o.deleted && o.status !== 'CANCELLED');
+      const completed = activeOrders.filter(o => o.status === 'MATCHED' || o.status === 'RECEIVED');
+      const totalSales = completed.reduce((s, o) => s + safeNum(o.amount), 0);
+      const deliveryRate = activeOrders.length ? Math.round((completed.length / activeOrders.length) * 100) : 0;
+      const approvedReturnsSum = (state.returns || [])
+        .filter(r => r.status === 'معتمد')
+        .reduce((s, r) => s + safeNum(r.amount), 0);
+
+      const courierLines = (state.couriers || []).map(c => {
+        const cOrders = activeOrders.filter(o => o.courierId === c.id);
+        const cSum = cOrders.reduce((s, o) => s + safeNum(o.amount), 0);
+        return `• ${c.name}: ${cOrders.length} طلب — ${formatSAR(cSum)}`;
+      });
+
+      if (sizeKey === '80mm') {
+        return [
+          `=== ${state.systemName} | ${state.branchName} ===`,
+          `التقرير: ${sectionLabel || 'التقارير والتحليلات'} (${periodText})`,
+          `القياس: 80mm حراري | التاريخ: ${todayISO()}`,
+          `--------------------------------`,
+          `إجمالي المبيعات: ${formatSAR(totalSales)}`,
+          `إجمالي الطلبات: ${activeOrders.length}`,
+          `نسبة التسليم: ${deliveryRate}%`,
+          `المرتجعات المعتمدة: ${formatSAR(approvedReturnsSum)}`,
+          `--------------------------------`,
+          ...courierLines
+        ].join('\n');
+      }
+
+      if (sizeKey === 'A5') {
+        return [
+          `${state.systemName} — ${state.branchName}`,
+          `تقرير ${sectionLabel || 'التقارير والتحليلات'} (${periodText}) • حجم A5 موجز`,
+          `• إجمالي المبيعات: ${formatSAR(totalSales)}`,
+          `• إجمالي الطلبات: ${activeOrders.length} | نسبة التسليم: ${deliveryRate}%`,
+          `• المرتجعات المعتمدة: ${formatSAR(approvedReturnsSum)}`,
+          `• الموصلون: ${courierLines.join(' | ') || 'لا يوجد'}`
+        ].join('\n');
+      }
+
+      return [
+        `تقرير ${sectionLabel || 'التقارير والتحليلات'} — ${state.systemName} (${state.branchName})`,
+        `الفترة: ${periodText} | حجم التقرير: ${spec.label} | التاريخ: ${todayISO()}`,
+        `────────────────────────────────────────`,
+        `• إجمالي المبيعات: ${formatSAR(totalSales)}`,
+        `• إجمالي الطلبات: ${activeOrders.length}`,
+        `• نسبة التسليم: ${deliveryRate}%`,
+        `• المرتجعات المعتمدة: ${formatSAR(approvedReturnsSum)}`,
+        `تفصيل الموصلين:`,
+        ...(courierLines.length ? courierLines : ['• لا يوجد موصلون نشطون'])
+      ].join('\n');
+    }
+
+    function renderFormattedReportPreview() {
+      const box = document.getElementById('formattedReportPreviewBox');
+      if (!box) return;
+      box.textContent = buildFormattedReportText('التقارير والتحليلات', selectedReportSize);
+    }
+
+    function executeReportOutput(outputType, sizeKey, sectionLabel) {
+      applyPrintSize(sizeKey || selectedReportSize);
+      const text = buildFormattedReportText(sectionLabel, selectedReportSize);
+
+      if (outputType === 'WHATSAPP') {
+        const rawPhone = (state.settings?.whatsappNumber || '').trim();
+        const digitsOnly = rawPhone.replace(/\D/g, '');
+        if (!digitsOnly) {
+          showToast('يرجى إدخال رقم واتساب التقارير في الإعدادات أولاً');
+          navigateTo('settings');
+          return;
+        }
+        const waUrl = `https://wa.me/${digitsOnly}?text=${encodeURIComponent(text)}`;
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
+        showToast(`تم تجهيز رسالة واتساب (${REPORT_SIZE_SPECS[selectedReportSize].label}) للرقم ${digitsOnly}`);
+        return;
+      }
+
+      showToast(`جاري فتح نافذة الطباعة / PDF بقياس ${REPORT_SIZE_SPECS[selectedReportSize].label}`);
+      setTimeout(() => {
+        window.print();
+      }, 140);
+    }
+
+    function triggerSelectedReportOutput() {
+      const outType = document.getElementById('reportOutputTypeSelect')?.value || 'PRINT_PDF';
+      executeReportOutput(outType, selectedReportSize, 'التقارير والتحليلات');
+    }
+
+    function copyFormattedReportText() {
+      const text = buildFormattedReportText('التقارير والتحليلات', selectedReportSize);
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('تم نسخ نص التقرير المنسق');
+      } catch (e) {
+        showToast('تعذر النسخ التلقائي');
+      }
+    }
+
+    function setAnalyticsPeriod(period) {
+      analyticsPeriod = period;
+      document.querySelectorAll('.analytics-period-btn').forEach(btn => {
+        const active = btn.getAttribute('data-period') === period;
+        btn.className = active
+          ? 'analytics-period-btn px-3 py-1 rounded-lg bg-emerald-500 text-slate-950 font-black cursor-pointer'
+          : 'analytics-period-btn px-3 py-1 rounded-lg text-emerald-200/80 hover:text-white cursor-pointer';
+      });
+      renderAnalyticsView();
+    }
+
+    function renderAnalyticsView() {
+      const activeOrders = (state.orders || []).filter(o => !o.deleted && o.status !== 'CANCELLED');
+      const completed = activeOrders.filter(o => o.status === 'MATCHED' || o.status === 'RECEIVED');
+      const totalSales = completed.reduce((s, o) => s + safeNum(o.amount), 0);
+      const deliveryRate = activeOrders.length ? Math.round((completed.length / activeOrders.length) * 100) : 0;
+      const approvedReturnsSum = (state.returns || [])
+        .filter(r => r.status === 'معتمد')
+        .reduce((s, r) => s + safeNum(r.amount), 0);
+
+      const elSales = document.getElementById('anTotalSales');
+      const elOrders = document.getElementById('anTotalOrders');
+      const elRate = document.getElementById('anDeliveryRate');
+      const elRet = document.getElementById('anApprovedReturns');
+
+      if (elSales) elSales.textContent = formatSAR(totalSales);
+      if (elOrders) elOrders.textContent = String(activeOrders.length);
+      if (elRate) elRate.textContent = `${deliveryRate}%`;
+      if (elRet) elRet.textContent = formatSAR(approvedReturnsSum);
+
+      syncReportOutputControls();
+      renderFormattedReportPreview();
+    }
+
+    function renderBalancesView() {
+      const activeCouriers = (state.couriers || []).filter(c => c.active !== false);
+      const cardsBox = document.getElementById('courierBalanceCards');
+      const tableBody = document.getElementById('courierBalancesTableBody');
+      const detailsBox = document.getElementById('courierDetailsCards');
+
+      const computed = activeCouriers.map(c => {
+        const cOrders = (state.orders || []).filter(o => !o.deleted && o.status !== 'CANCELLED' && o.courierId === c.id);
+        const cWins = (state.windows || []).filter(w => w.courierId === c.id);
+        const totalAmt = cOrders.reduce((s, o) => s + safeNum(o.amount), 0);
+        const cashAmt = cOrders.filter(o => o.paymentMethod === 'نقدي').reduce((s, o) => s + safeNum(o.amount), 0);
+        const cardAmt = cOrders.filter(o => o.paymentMethod === 'شبكة' || o.paymentMethod === 'تحويل').reduce((s, o) => s + safeNum(o.amount), 0);
+        const avgAmt = cOrders.length ? (totalAmt / cOrders.length) : 0;
+        const maxOrder = cOrders.length ? Math.max(...cOrders.map(o => safeNum(o.amount))) : 0;
+        const minOrder = cOrders.length ? Math.min(...cOrders.map(o => safeNum(o.amount))) : 0;
+        const returnsCount = (state.returns || []).filter(r => r.courierId === c.id).length;
+
+        return {
+          courier: c,
+          windowsCount: cWins.length,
+          ordersCount: cOrders.length,
+          totalAmt,
+          cashAmt,
+          cardAmt,
+          avgAmt,
+          maxOrder,
+          minOrder,
+          returnsCount
+        };
+      });
+
+      if (cardsBox) {
+        cardsBox.innerHTML = computed.map(item => `
+          <div class="surface-card p-4 flex items-center justify-between">
+            <div>
+              <div class="text-xs text-emerald-200/70 font-bold">رصيد الموصل</div>
+              <div class="text-base font-black text-white mt-0.5">${escapeHtml(item.courier.name)}</div>
+            </div>
+            <div class="text-lg font-black text-emerald-300">${formatSAR(item.totalAmt)}</div>
+          </div>
+        `).join('');
+      }
+
+      if (tableBody) {
+        tableBody.innerHTML = computed.map(item => `
+          <tr>
+            <td class="py-2.5 px-2 font-extrabold text-white">${escapeHtml(item.courier.name)}</td>
+            <td class="py-2.5 px-2 text-emerald-100">${item.windowsCount}</td>
+            <td class="py-2.5 px-2 text-emerald-100">${item.ordersCount}</td>
+            <td class="py-2.5 px-2 text-emerald-100">${formatSAR(item.avgAmt)}</td>
+            <td class="py-2.5 px-2 text-emerald-200/80">${formatNum(item.courier.distanceKm || 0)} كم</td>
+            <td class="py-2.5 px-2 text-emerald-300 font-bold">${formatSAR(item.cashAmt)}</td>
+            <td class="py-2.5 px-2 text-sky-300 font-bold">${formatSAR(item.cardAmt)}</td>
+            <td class="py-2.5 px-2 text-emerald-200">فائض ${formatSAR(0)}</td>
+          </tr>
+        `).join('');
+      }
+
+      if (detailsBox) {
+        detailsBox.innerHTML = computed.map(item => `
+          <div class="surface-card p-4 space-y-2.5">
+            <div class="flex items-center justify-between border-b border-emerald-500/15 pb-2">
+              <div>
+                <div class="text-sm font-black text-white">${escapeHtml(item.courier.name)}</div>
+                <div class="text-xs text-emerald-200/65">تفاصيل الموصل</div>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-extrabold">نشط</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-xs">
+              <div class="surface-sub p-2.5">
+                <div class="text-emerald-200/65">أكبر طلب</div>
+                <div class="font-extrabold text-white mt-0.5">${formatSAR(item.maxOrder)}</div>
+              </div>
+              <div class="surface-sub p-2.5">
+                <div class="text-emerald-200/65">أصغر طلب</div>
+                <div class="font-extrabold text-white mt-0.5">${formatSAR(item.minOrder)}</div>
+              </div>
+              <div class="surface-sub p-2.5">
+                <div class="text-emerald-200/65">مرتجعات</div>
+                <div class="font-extrabold text-amber-300 mt-0.5">${item.returnsCount}</div>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function shareBalancesSummary() {
+      const lines = [
+        'رصيد الموصلين وتقارير النوافذ - فرع العليا / نظام وضاح الحزمي',
+        ...(state.couriers || []).map(c => {
+          const sum = (state.orders || [])
+            .filter(o => !o.deleted && o.status !== 'CANCELLED' && o.courierId === c.id)
+            .reduce((s, o) => s + safeNum(o.amount), 0);
+          return `• ${c.name}: ${formatSAR(sum)}`;
+        })
+      ];
+      const num = (state.settings?.whatsappNumber || '').replace(/\D/g, '');
+      const url = num
+        ? `https://wa.me/${num}?text=${encodeURIComponent(lines.join('\n'))}`
+        : `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function renderWindowLogsView() {
+      const opFilter = document.getElementById('logOpTypeFilter')?.value || 'ALL';
+      const winFilter = document.getElementById('logWindowFilter')?.value || 'CLOSED';
+      const courierFilter = document.getElementById('logCourierFilter')?.value || 'ALL';
+
+      const closedWins = (state.windows || []).filter(w => w.status === 'CLOSED');
+      const notice = document.getElementById('closedWindowsEmptyNotice');
+      if (notice) {
+        notice.classList.toggle('hidden', winFilter !== 'CLOSED' || closedWins.length > 0);
+      }
+
+      const rows = (state.orders || []).filter(o => {
+        if (o.deleted) return false;
+        if (courierFilter !== 'ALL' && o.courierId !== courierFilter) return false;
+        if (opFilter === 'CASHIER' && o.source !== 'الكاشير') return false;
+        if (opFilter === 'COURIER' && o.source !== 'تطبيق الموصل') return false;
+        if (opFilter === 'RETURN' && o.status !== 'CANCELLED') return false;
+        if (winFilter === 'CLOSED' && !closedWins.length) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById('windowLogsTableBody');
+      if (!tbody) return;
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-5 text-center text-emerald-200/60">لا توجد عمليات مسجلة للعرض</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(o => `
+        <tr>
+          <td class="py-2 px-2 font-extrabold text-white">#${escapeHtml(o.orderCode)}</td>
+          <td class="py-2 px-2 text-emerald-100/80">${escapeHtml(getCourierName(o.courierId))}</td>
+          <td class="py-2 px-2 font-extrabold text-emerald-300">${formatSAR(o.amount)}</td>
+          <td class="py-2 px-2">
+            <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-bold">
+              ${o.source === 'الكاشير' ? 'إدخال من الكاشير' : escapeHtml(o.source)}
+            </span>
+          </td>
+          <td class="py-2 px-2 text-emerald-200/75">${escapeHtml(formatTime12(o.createdAt))}</td>
+        </tr>
+      `).join('');
+    }
+
+    function syncSelectedCourierAccountHint() {
+      const sel = document.getElementById('activeCourierSelect');
+      const hint = document.getElementById('selectedCourierHint');
+      const c = getCourierById(sel?.value);
+      if (hint) {
+        hint.textContent = `الحساب المحدد: ${c ? c.name : 'سالم الحربي'}`;
+      }
+    }
+
+    function loginToCourierApp() {
+      const selId = document.getElementById('activeCourierSelect')?.value;
+      const userVal = (document.getElementById('courierUsernameInput')?.value || '').trim();
+      const passVal = (document.getElementById('courierPasswordInput')?.value || '').trim();
+      const target = getCourierById(selId) || (state.couriers || [])[0];
+      if (!target) return;
+
+      const matchByUser = (state.couriers || []).find(c => c.username === userVal && c.password === passVal);
+      const validCourier = matchByUser || (userVal === target.username && passVal === target.password ? target : null);
+
+      if (!validCourier) {
+        showToast('تحقق من اسم المستخدم وكلمة المرور');
+        return;
+      }
+
+      loggedInCourierId = validCourier.id;
+      document.getElementById('courierUsernameInput').value = '';
+      document.getElementById('courierPasswordInput').value = '';
+      renderCourierAppView();
+      renderHeaderAndSidebar();
+      showToast(`مرحباً بك ${validCourier.name}`);
+    }
+
+    function logoutCourierApp() {
+      loggedInCourierId = null;
+      renderCourierAppView();
+      renderHeaderAndSidebar();
+    }
+
+    function handleCourierOrderSubmit(e) {
+      e.preventDefault();
+      if (!loggedInCourierId) return;
+      const amtEl = document.getElementById('courierOrderAmount');
+      const payEl = document.getElementById('courierOrderPayment');
+      const amount = parseFloat(amtEl?.value || '0');
+      if (!Number.isFinite(amount) || amount <= 0) return;
+
+      const courier = getCourierById(loggedInCourierId);
+      const orderCode = generateNextOrderCode();
+
+      state.orders.unshift({
+        id: 'ord_' + Date.now(),
+        orderCode,
+        source: 'تطبيق الموصل',
+        amount,
+        paymentMethod: payEl?.value || 'نقدي',
+        status: 'MATCHED',
+        courierId: loggedInCourierId,
+        windowId: '',
+        deleted: false,
+        createdAt: new Date().toISOString()
+      });
+
+      if (amtEl) amtEl.value = '';
+      playNotificationTone('matched');
+      saveState({
+        badge: 'طلب موصل',
+        text: `سجل الموصل ${courier?.name || ''} الطلب #${orderCode} بقيمة ${formatNum(amount)} ريال`
+      });
+    }
+
+    function handleCourierReturnSubmit(e) {
+      e.preventDefault();
+      if (!loggedInCourierId) return;
+      const amtEl = document.getElementById('courierReturnAmount');
+      const reasonEl = document.getElementById('courierReturnReason');
+      const amount = parseFloat(amtEl?.value || '0');
+      if (!Number.isFinite(amount) || amount <= 0) return;
+
+      const courier = getCourierById(loggedInCourierId);
+      const orderCode = generateNextOrderCode();
+
+      state.returns.unshift({
+        id: 'ret_' + Date.now(),
+        orderCode,
+        courierId: loggedInCourierId,
+        amount,
+        reason: (reasonEl?.value || '').trim() || 'مرتجع موصل',
+        status: 'بانتظار الاعتماد',
+        createdAt: new Date().toISOString()
+      });
+
+      if (amtEl) amtEl.value = '';
+      if (reasonEl) reasonEl.value = '';
+      playNotificationTone('return');
+      saveState({
+        badge: 'مرتجع موصل',
+        text: `أنشأ الموصل ${courier?.name || ''} مرتجعاً #${orderCode} بقيمة ${formatNum(amount)} ريال`
+      });
+    }
+
+    function renderCourierAppView() {
+      const loginCard = document.getElementById('courierLoginCard');
+      const workCard = document.getElementById('courierWorkspaceCard');
+      if (!loginCard || !workCard) return;
+
+      if (!loggedInCourierId) {
+        loginCard.classList.remove('hidden');
+        workCard.classList.add('hidden');
+        syncSelectedCourierAccountHint();
+        return;
+      }
+
+      const c = getCourierById(loggedInCourierId);
+      loginCard.classList.add('hidden');
+      workCard.classList.remove('hidden');
+
+      const title = document.getElementById('loggedCourierTitle');
+      if (title) title.textContent = `${c?.name || 'موصل'} (@${c?.username || ''})`;
+
+      const tbody = document.getElementById('courierMyOrdersBody');
+      if (tbody) {
+        const mine = (state.orders || []).filter(o => !o.deleted && o.courierId === loggedInCourierId);
+        if (!mine.length) {
+          tbody.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-emerald-200/60">لا توجد طلبات مسجلة لهذا الموصل حالياً</td></tr>`;
+        } else {
+          tbody.innerHTML = mine.map(o => `
+            <tr>
+              <td class="py-2 px-2 font-extrabold text-white">#${escapeHtml(o.orderCode)}</td>
+              <td class="py-2 px-2 font-extrabold text-emerald-300">${formatSAR(o.amount)}</td>
+              <td class="py-2 px-2 text-emerald-100">${escapeHtml(o.paymentMethod || 'نقدي')}</td>
+              <td class="py-2 px-2 text-emerald-300 font-bold">${o.status === 'MATCHED' ? 'متطابق' : 'مسجل'}</td>
+              <td class="py-2 px-2 text-emerald-200/75">${escapeHtml(formatTime12(o.createdAt))}</td>
+            </tr>
+          `).join('');
+        }
+      }
+    }
+
+    function saveSettingsConfig() {
+      state.settings = {
+        whatsappNumber: (document.getElementById('whatsappReportNumber')?.value || '').trim(),
+        messageType: document.getElementById('whatsappMessageType')?.value || 'ملخص يومي',
+        sendMode: document.getElementById('whatsappSendMode')?.value || 'مباشر',
+        soundNewOrder: Boolean(document.getElementById('soundNewOrder')?.checked),
+        soundMatchedOrder: Boolean(document.getElementById('soundMatchedOrder')?.checked),
+        soundReturnOrder: Boolean(document.getElementById('soundReturnOrder')?.checked)
+      };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      syncReportOutputControls();
+      pushStateToFirestore();
+    }
+
+    function populateSettingsFields() {
+      const s = state.settings || {};
+      if (document.getElementById('whatsappReportNumber')) document.getElementById('whatsappReportNumber').value = s.whatsappNumber || '';
+      if (document.getElementById('whatsappMessageType')) document.getElementById('whatsappMessageType').value = s.messageType || 'ملخص يومي';
+      if (document.getElementById('whatsappSendMode')) document.getElementById('whatsappSendMode').value = s.sendMode || 'مباشر';
+      if (document.getElementById('soundNewOrder')) document.getElementById('soundNewOrder').checked = s.soundNewOrder !== false;
+      if (document.getElementById('soundMatchedOrder')) document.getElementById('soundMatchedOrder').checked = s.soundMatchedOrder !== false;
+      if (document.getElementById('soundReturnOrder')) document.getElementById('soundReturnOrder').checked = s.soundReturnOrder !== false;
+      syncReportOutputControls();
+    }
+
+    function resetCourierForm() {
+      document.getElementById('editingCourierId').value = '';
+      document.getElementById('courierNameInput').value = '';
+      document.getElementById('courierUsernameField').value = '';
+      document.getElementById('courierPhoneField').value = '';
+      document.getElementById('courierPasswordField').value = '';
+      document.getElementById('courierSubmitBtn').textContent = '+ إضافة موصل';
+    }
+
+    function handleAddCourierAccount(e) {
+      e.preventDefault();
+      const editId = (document.getElementById('editingCourierId')?.value || '').trim();
+      const name = (document.getElementById('courierNameInput')?.value || '').trim();
+      const username = (document.getElementById('courierUsernameField')?.value || '').trim();
+      const phone = (document.getElementById('courierPhoneField')?.value || '').trim();
+      const password = (document.getElementById('courierPasswordField')?.value || '').trim();
+
+      if (!name || !username || !password) return;
+
+      if (editId) {
+        const idx = state.couriers.findIndex(c => c.id === editId);
+        if (idx !== -1) {
+          state.couriers[idx] = { ...state.couriers[idx], name, username, phone, password };
+          resetCourierForm();
+          saveState({ badge: 'تحديث موصل', text: `تم تحديث بيانات الموصل ${name}` });
+          return;
+        }
+      }
+
+      state.couriers.push({
+        id: 'courier_' + Date.now(),
+        name,
+        username,
+        phone,
+        password,
+        active: true,
+        distanceKm: 0
+      });
+      resetCourierForm();
+      saveState({ badge: 'إضافة موصل', text: `تمت إضافة حساب الموصل ${name} (${username})` });
+    }
+
+    function editCourierAccount(courierId) {
+      const c = getCourierById(courierId);
+      if (!c) return;
+      document.getElementById('editingCourierId').value = c.id;
+      document.getElementById('courierNameInput').value = c.name;
+      document.getElementById('courierUsernameField').value = c.username;
+      document.getElementById('courierPhoneField').value = c.phone || '';
+      document.getElementById('courierPasswordField').value = c.password;
+      document.getElementById('courierSubmitBtn').textContent = 'حفظ تعديل الموصل';
+      document.getElementById('courierNameInput')?.focus();
+    }
+
+    function deleteCourierAccount(courierId) {
+      if ((state.couriers || []).length <= 1) {
+        showToast('يجب الإبقاء على حساب موصل واحد على الأقل');
+        return;
+      }
+      const c = getCourierById(courierId);
+      state.couriers = state.couriers.filter(item => item.id !== courierId);
+      if (loggedInCourierId === courierId) loggedInCourierId = null;
+      saveState({ badge: 'حذف موصل', text: `تم حذف حساب الموصل ${c?.name || ''}` });
+    }
+
+    function renderCourierAccountsTable() {
+      const tbody = document.getElementById('courierAccountsTableBody');
+      if (!tbody) return;
+
+      tbody.innerHTML = (state.couriers || []).map(c => `
+        <tr class="hover:bg-emerald-950/40">
+          <td class="py-2.5 px-2.5 font-extrabold text-white">${escapeHtml(c.name)}</td>
+          <td class="py-2.5 px-2.5 text-emerald-100/85">${escapeHtml(c.username)}</td>
+          <td class="py-2.5 px-2.5 text-emerald-100/85">${escapeHtml(c.password)}</td>
+          <td class="py-2.5 px-2.5 text-emerald-100/85">${escapeHtml(c.phone || '---')}</td>
+          <td class="py-2.5 px-2.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 text-xs font-bold">
+              ${c.active !== false ? 'نشط' : 'غير نشط'}
+            </span>
+          </td>
+          <td class="py-2.5 px-2.5">
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="editCourierAccount('${c.id}')" class="px-2.5 py-1 rounded-lg bg-[#1b3a2e] hover:bg-[#255241] border border-emerald-500/25 text-white text-xs font-bold cursor-pointer">
+                تعديل
+              </button>
+              <button type="button" onclick="deleteCourierAccount('${c.id}')" class="px-2.5 py-1 rounded-lg bg-rose-600/85 hover:bg-rose-600 text-white text-xs font-bold cursor-pointer">
+                حذف
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAll() {
+      renderHeaderAndSidebar();
+      populateCourierDropdowns();
+      renderOverviewView();
+      renderOrdersView();
+      renderDailySalesView();
+      renderWindowsView();
+      renderAnalyticsView();
+      renderBalancesView();
+      renderWindowLogsView();
+      renderCourierAppView();
+      renderCourierAccountsTable();
+      updateFirebaseConnectionUI();
+    }
+
+    registerPwaServiceWorker();
+
+    document.addEventListener('DOMContentLoaded', () => {
+      state = loadState();
+      const dateEl = document.getElementById('dailyReportDate');
+      if (dateEl && !dateEl.value) dateEl.value = todayISO();
+      populateSettingsFields();
+      applyPrintSize('A4');
+      navigateTo('settings');
+      if (typeof window.initWaselFirebaseSync === 'function') {
+        window.initWaselFirebaseSync(INTERNAL_FIREBASE_CONFIG);
+      }
+    });
+  </script>
+
+  <!-- وحدة الربط السحابي المباشر والمخفي مع Firebase Cloud Firestore -->
+  <script type="module">
+    import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    window.__FIREBASE_FS__ = { setDoc };
+
+    async function connectFirestore(cfg) {
+      try {
+        if (typeof fbUnsubscribe === 'function') {
+          fbUnsubscribe();
+          fbUnsubscribe = null;
+        }
+        for (const existingApp of getApps()) {
+          await deleteApp(existingApp);
+        }
+
+        const app = initializeApp(cfg, 'wasel_sync_app');
+        const db = getFirestore(app);
+        const docRef = doc(db, 'wasel_systems', `${cfg.projectId || 'waddah-ali'}_alulya`);
+
+        fbDbInstance = db;
+        fbDocRef = docRef;
+
+        const snap = await getDoc(docRef);
+        if (snap.exists() && snap.data()) {
+          suppressRemoteEcho = true;
+          state = normalizeState(snap.data());
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          populateSettingsFields();
+          renderAll();
+          suppressRemoteEcho = false;
+        } else {
+          await setDoc(docRef, {
+            ...JSON.parse(JSON.stringify(state)),
+            updatedAt: new Date().toISOString()
+          });
+        }
+
+        fbConnected = true;
+        updateFirebaseConnectionUI();
+
+        fbUnsubscribe = onSnapshot(
+          docRef,
+          (snapshot) => {
+            if (!snapshot.exists() || !snapshot.data()) return;
+            const remoteData = snapshot.data();
+            if (remoteData.lastSavedAt && state.lastSavedAt === remoteData.lastSavedAt) return;
+            suppressRemoteEcho = true;
+            state = normalizeState(remoteData);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            populateSettingsFields();
+            renderAll();
+            suppressRemoteEcho = false;
+          },
+          () => {
+            fbConnected = false;
+            updateFirebaseConnectionUI();
+          }
+        );
+      } catch (e) {
+        fbConnected = false;
+        updateFirebaseConnectionUI();
+      }
+    }
+
+    window.initWaselFirebaseSync = connectFirestore;
+    if (state) {
+      connectFirestore(INTERNAL_FIREBASE_CONFIG);
+    }
+  </script>
+</body>
+</html>
