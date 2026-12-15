@@ -1,0 +1,2610 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تطبيق الكاشير وتطبيق الموصل — نظام وضاح الحزمي (فرع العليا)</title>
+  <meta name="theme-color" content="#146c38" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="وضاح الحزمي" />
+  <link rel="manifest" href="./code.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style id="dynamicPrintSizeStyle">
+    @page {
+      size: A4 portrait;
+      margin: 12mm;
+    }
+  </style>
+  <style>
+    * {
+      font-family: 'Cairo', sans-serif;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(180deg, #081510 0%, #0d2119 100%);
+      color: #ecfdf5;
+      overflow-x: hidden;
+    }
+
+    .surface-card {
+      background: linear-gradient(180deg, rgba(20, 46, 36, 0.94) 0%, rgba(13, 33, 25, 0.96) 100%);
+      border: 1px solid rgba(52, 211, 153, 0.16);
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .surface-sub {
+      background: rgba(8, 21, 16, 0.72);
+      border: 1px solid rgba(52, 211, 153, 0.12);
+      border-radius: 10px;
+    }
+
+    .sidebar-panel {
+      width: 256px;
+      background: linear-gradient(180deg, #0d2119 0%, #081510 100%);
+      border-left: 1px solid rgba(52, 211, 153, 0.16);
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      right: 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .main-content-shell {
+      margin-right: 0;
+      min-width: 0;
+      flex: 1;
+    }
+
+    @media (min-width: 1024px) {
+      .main-content-shell.has-sidebar {
+        margin-right: 256px;
+      }
+    }
+
+    .nav-item {
+      transition: all 0.16s ease;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .nav-item:hover {
+      background: rgba(27, 58, 46, 0.85);
+      color: #ffffff;
+    }
+    .nav-item.active {
+      background: linear-gradient(90deg, #10b981 0%, #16a34a 100%);
+      color: #ffffff !important;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    }
+
+    .sys-input, .sys-select {
+      background: rgba(8, 21, 16, 0.88);
+      border: 1px solid rgba(52, 211, 153, 0.22);
+      color: #ecfdf5;
+      border-radius: 10px;
+      padding: 9px 12px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .sys-input:focus, .sys-select:focus {
+      border-color: #34d399;
+      box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.18);
+    }
+    .sys-input::placeholder {
+      color: rgba(110, 231, 183, 0.45);
+    }
+
+    .cashier-entry-box {
+      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #1e40af 100%) !important;
+      border: 2px solid #93c5fd !important;
+      border-radius: 14px;
+      box-shadow: 0 12px 30px rgba(29, 78, 216, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .inverted-rect-frame {
+      position: relative;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.96) 0%, rgba(2, 6, 23, 0.98) 100%);
+      border: 2px solid rgba(147, 197, 253, 0.72);
+      clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 16px 100%);
+      box-shadow:
+        inset 0 8px 18px rgba(0, 0, 0, 0.65),
+        inset 0 -2px 6px rgba(147, 197, 253, 0.28),
+        0 8px 18px rgba(15, 23, 42, 0.45);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.14s ease;
+    }
+
+    .inverted-rect-frame:focus-within {
+      border-color: #6ee7b7;
+      box-shadow:
+        inset 0 8px 18px rgba(0, 0, 0, 0.72),
+        0 0 0 3px rgba(110, 231, 183, 0.28),
+        0 10px 22px rgba(16, 185, 129, 0.25);
+    }
+
+    .inverted-rect-input {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-weight: 900;
+      outline: none;
+      width: 100%;
+    }
+
+    .crystal-clock-shell {
+      position: relative;
+      background:
+        radial-gradient(circle at 22% 18%, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.08) 38%, rgba(8, 21, 16, 0.92) 82%),
+        linear-gradient(145deg, rgba(226, 232, 240, 0.22) 0%, rgba(250, 204, 21, 0.16) 52%, rgba(15, 23, 42, 0.95) 100%);
+      border: 2px solid transparent;
+      background-clip: padding-box;
+      border-radius: 14px;
+      box-shadow:
+        0 0 0 1.5px rgba(250, 204, 21, 0.68),
+        0 10px 24px rgba(2, 6, 23, 0.55),
+        inset 0 1px 0 rgba(248, 250, 252, 0.65),
+        inset 0 -2px 8px rgba(234, 179, 8, 0.28);
+      overflow: hidden;
+    }
+
+    .crystal-clock-shell::before {
+      content: '';
+      position: absolute;
+      inset: -45% -25%;
+      background: linear-gradient(115deg, transparent 36%, rgba(255, 255, 255, 0.22) 48%, rgba(254, 240, 138, 0.14) 52%, transparent 64%);
+      pointer-events: none;
+    }
+
+    .crystal-dial {
+      position: relative;
+      width: 54px;
+      height: 54px;
+      border-radius: 9999px;
+      background:
+        radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.28) 0%, rgba(15, 23, 42, 0.94) 72%, rgba(2, 6, 23, 1) 100%);
+      border: 2px solid #e2e8f0;
+      box-shadow:
+        0 0 0 2px rgba(234, 179, 8, 0.65),
+        inset 0 2px 6px rgba(0, 0, 0, 0.75),
+        0 0 14px rgba(163, 230, 53, 0.22);
+      flex-shrink: 0;
+    }
+
+    .clock-hand-silver {
+      position: absolute;
+      left: 50%;
+      bottom: 50%;
+      width: 2px;
+      height: 18px;
+      background: linear-gradient(180deg, #ffffff 0%, #94a3b8 100%);
+      border-radius: 999px;
+      transform-origin: 50% 100%;
+      transform: translateX(-50%) rotate(0deg);
+      box-shadow: 0 0 4px rgba(255, 255, 255, 0.7);
+    }
+
+    .clock-hand-gold {
+      position: absolute;
+      left: 50%;
+      bottom: 50%;
+      width: 2.5px;
+      height: 13px;
+      background: linear-gradient(180deg, #fef08a 0%, #eab308 100%);
+      border-radius: 999px;
+      transform-origin: 50% 100%;
+      transform: translateX(-50%) rotate(0deg);
+      box-shadow: 0 0 5px rgba(250, 204, 21, 0.85);
+    }
+
+    .clock-hand-second {
+      position: absolute;
+      left: 50%;
+      bottom: 50%;
+      width: 1.5px;
+      height: 20px;
+      background: #a3e635;
+      border-radius: 999px;
+      transform-origin: 50% 100%;
+      transform: translateX(-50%) rotate(0deg);
+      box-shadow: 0 0 6px #a3e635;
+    }
+
+    .clock-center-pin {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, #fef08a 35%, #cbd5e1 100%);
+      border: 1px solid #854d0e;
+      z-index: 4;
+    }
+
+    .phosphor-digits {
+      color: #a3e635;
+      text-shadow:
+        0 0 6px rgba(163, 230, 53, 0.85),
+        0 0 14px rgba(132, 204, 22, 0.55);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.03em;
+    }
+
+    .courier-entry-box {
+      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #1e40af 100%) !important;
+      border: 2px solid #93c5fd !important;
+      border-radius: 14px;
+      box-shadow: 0 12px 30px rgba(29, 78, 216, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-3d-save {
+      background: linear-gradient(180deg, #34d399 0%, #10b981 100%);
+      color: #042f2e;
+      border: 1px solid #6ee7b7;
+      border-bottom: 5px solid #047857;
+      border-radius: 12px;
+      box-shadow: 0 8px 18px rgba(4, 120, 87, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, border-bottom-width 0.08s ease, filter 0.12s ease;
+    }
+
+    .btn-3d-save:hover:not(:disabled) {
+      filter: brightness(1.05);
+    }
+
+    .btn-3d-save:active:not(:disabled) {
+      transform: translateY(3px);
+      border-bottom-width: 2px;
+      box-shadow: 0 3px 8px rgba(4, 120, 87, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-3d-cashier-save {
+      background: linear-gradient(180deg, #34d399 0%, #10b981 100%);
+      color: #042f2e;
+      border: 1px solid #a7f3d0;
+      border-bottom: 5px solid #047857;
+      border-radius: 12px;
+      box-shadow: 0 8px 18px rgba(4, 120, 87, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      transition: transform 0.09s ease, box-shadow 0.09s ease, border-bottom-width 0.09s ease, filter 0.12s ease;
+    }
+
+    .btn-3d-cashier-save:hover:not(:disabled) {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+    }
+
+    .btn-3d-cashier-save:active:not(:disabled) {
+      transform: translateY(3px);
+      border-bottom-width: 2px;
+      box-shadow: 0 3px 8px rgba(4, 120, 87, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    .status-tile {
+      border-radius: 12px;
+      padding: 11px 13px;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, border-bottom-width 0.1s ease, filter 0.12s ease;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-bottom-width: 5px;
+      box-shadow: 0 7px 15px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      text-align: right;
+      user-select: none;
+    }
+    .status-tile:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+    .status-tile:active {
+      transform: translateY(3px);
+      border-bottom-width: 2px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .status-tile.selected {
+      transform: translateY(-2px);
+      box-shadow: 0 0 0 2px #ffffff, 0 11px 20px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    .status-tile.selected:active {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+
+    .status-tile-blue {
+      background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+      border-bottom-color: #1e3a8a;
+      color: #ffffff;
+    }
+    .status-tile-sky {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      border-bottom-color: #0c4a6e;
+      color: #082f49;
+    }
+    .status-tile-teal {
+      background: linear-gradient(180deg, #2dd4bf 0%, #0d9488 100%);
+      border-bottom-color: #115e59;
+      color: #042f2e;
+    }
+    .status-tile-emerald {
+      background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+      border-bottom-color: #14532d;
+      color: #ffffff;
+    }
+    .status-tile-amber {
+      background: linear-gradient(180deg, #facc15 0%, #ca8a04 100%);
+      border-bottom-color: #854d0e;
+      color: #1c1917;
+    }
+    .status-tile-rose {
+      background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%);
+      border-bottom-color: #881337;
+      color: #ffffff;
+    }
+    .status-tile-slate {
+      background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 100%);
+      border-bottom-color: #475569;
+      color: #0f172a;
+    }
+
+    .courier-3d-tile {
+      border-radius: 14px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, border-bottom-width 0.1s ease, filter 0.12s ease;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-bottom-width: 6px;
+      box-shadow: 0 9px 18px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      text-align: right;
+      user-select: none;
+    }
+    .courier-3d-tile:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+    .courier-3d-tile:active {
+      transform: translateY(3px);
+      border-bottom-width: 2px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .courier-3d-tile.is-active {
+      box-shadow: 0 0 0 2.5px #ffffff, 0 12px 22px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    .courier-3d-green {
+      background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+      border-bottom-color: #14532d;
+      color: #ffffff;
+    }
+    .courier-3d-red {
+      background: linear-gradient(180deg, #f43f5e 0%, #be123c 100%);
+      border-bottom-color: #881337;
+      color: #ffffff;
+    }
+    .courier-3d-yellow {
+      background: linear-gradient(180deg, #facc15 0%, #ca8a04 100%);
+      border-bottom-color: #854d0e;
+      color: #1c1917;
+    }
+
+    .donut-segment {
+      transition: stroke-dasharray 0.35s ease, stroke-dashoffset 0.35s ease, opacity 0.18s ease, stroke-width 0.18s ease;
+      cursor: pointer;
+    }
+    .donut-segment:hover {
+      opacity: 0.9;
+      stroke-width: 15;
+    }
+
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #081510;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1b3a2e;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #255241;
+    }
+
+    @media print {
+      .no-print,
+      #mainSidebar,
+      #mobileSidebarBackdrop,
+      #toastContainer {
+        display: none !important;
+      }
+
+      html, body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+
+      .main-content-shell {
+        margin-right: 0 !important;
+        width: 100% !important;
+      }
+
+      .surface-card, .surface-sub {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+      }
+
+      body.print-target-active .view-section:not(.print-target-section) {
+        display: none !important;
+      }
+      body.print-target-active .print-target-section {
+        display: block !important;
+      }
+
+      body.print-size-A5 {
+        font-size: 11px !important;
+      }
+      body.print-size-A5 .surface-card {
+        padding: 10px !important;
+        border-radius: 8px !important;
+      }
+
+      body.print-size-80mm {
+        width: 76mm !important;
+        max-width: 76mm !important;
+        font-size: 10px !important;
+      }
+      body.print-size-80mm .grid {
+        display: block !important;
+      }
+      body.print-size-80mm .grid > * {
+        margin-bottom: 8px !important;
+      }
+      body.print-size-80mm .surface-card {
+        padding: 8px !important;
+        border-radius: 6px !important;
+      }
+      body.print-size-80mm table {
+        min-width: 100% !important;
+        font-size: 9.5px !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- الشريط العلوي لحالة الاتصال -->
+  <header id="topSyncHeader" class="no-print bg-[#146c38] border-b border-[#34d399]/30 px-3 sm:px-5 py-2 flex items-center justify-between gap-2 text-white shadow z-20 transition-colors">
+    <div class="flex items-center gap-2 text-xs sm:text-sm font-bold">
+      <span id="syncDot" class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-300 animate-pulse"></span>
+      <span id="syncStatusLabel">النظام نشط وجاهز للمعاينة</span>
+      <button type="button" onclick="triggerManualSync()" class="px-2 py-0.5 rounded bg-black/20 hover:bg-black/35 text-[11px] font-bold cursor-pointer">
+        تحديث ومزامنة
+      </button>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button type="button" id="headerSidebarToggleBtn" onclick="toggleMobileSidebar()" class="hidden px-2.5 py-1 rounded bg-black/25 hover:bg-black/40 text-xs font-extrabold cursor-pointer">
+        ☰ القائمة
+      </button>
+      <div id="topHeaderSystemBranchLabel" class="text-xs sm:text-sm font-extrabold tracking-tight">
+        تطبيق الكاشير وتطبيق الموصل — نظام وضاح الحزمي (فرع العليا)
+      </div>
+      <button type="button" onclick="dismissTopBanner()" title="إخفاء" class="w-6 h-6 rounded hover:bg-black/20 text-xs font-bold flex items-center justify-center cursor-pointer">
+        ✕
+      </button>
+    </div>
+  </header>
+
+  <!-- غطاء القائمة للجوال -->
+  <div id="mobileSidebarBackdrop" onclick="toggleMobileSidebar(false)" class="no-print hidden fixed inset-0 bg-black/65 z-30 lg:hidden"></div>
+
+  <!-- اللوحة الجانبية اليمنى الثابتة (تظهر فقط في جلسة الكاشير) -->
+  <aside id="mainSidebar" class="no-print hidden sidebar-panel transform translate-x-full lg:translate-x-0 transition-transform duration-200 p-3.5">
+    <div class="space-y-3">
+      <div class="px-2 py-2 border-b border-emerald-500/15">
+        <div class="flex items-center justify-between gap-1.5">
+          <span id="sidebarBranchTitle" class="text-base font-black text-white truncate">فرع العليا</span>
+          <span id="sidebarStoragePill" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold shrink-0">
+            كاشير نشط
+          </span>
+        </div>
+        <div id="sidebarSystemSubtitle" class="text-xs text-emerald-200/75 font-semibold mt-0.5 truncate">نظام وضاح الحزمي</div>
+      </div>
+
+      <div class="px-2 pt-1 text-[11px] font-extrabold text-emerald-300/70">
+        القائمة الرئيسية
+      </div>
+
+      <nav class="space-y-1 text-xs sm:text-sm font-bold">
+        <button type="button" data-nav="overview" onclick="navigateTo('overview')" class="nav-item w-full flex items-center justify-between px-3 py-2.5 text-emerald-100/90">
+          <span class="flex items-center gap-2.5">
+            <span>⊞</span>
+            <span>نظرة عامة</span>
+          </span>
+        </button>
+
+        <button type="button" data-nav="orders" onclick="navigateTo('orders')" class="nav-item w-full flex items-center justify-between px-3 py-2.5 text-emerald-100/90">
+          <span class="flex items-center gap-2.5">
+            <span>☰</span>
+            <span>إدارة الطلبات</span>
+          </span>
+          <span id="badgeOrdersCount" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-200 border border-emerald-400/25">
+            0
+          </span>
+        </button>
+
+        <button type="button" data-nav="dailySales" onclick="navigateTo('dailySales')" class="nav-item w-full flex items-center justify-between px-3 py-2.5 text-emerald-100/90">
+          <span class="flex items-center gap-2.5">
+            <span>▤</span>
+            <span>مبيعات يومية</span>
+          </span>
+        </button>
+
+        <button type="button" data-nav="windows" onclick="navigateTo('windows')" class="nav-item w-full flex items-center justify-between px-3 py-2.5 text-emerald-100/90">
+          <span class="flex items-center gap-2.5">
+            <span>◫</span>
+            <span>نوافذ الموصلين</span>
+          </span>
+          <span id="badgeOpenWindows" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-700/80 text-slate-200 border border-slate-500/30">
+            0
+          </span>
+        </button>
+
+        <button type="button" data-nav="analytics" onclick="navigateTo('analytics')" class="nav-item w-full flex items-center justify-between px-3 py-2.5 text-emerald-100/90">
+          <span class="flex items-center gap-2.5">
+            <span>▥</span>
+            <span>التقارير والتحليلات</span>
+          </span>
+        </button>
+
+        <button type="button" data-nav="balances" onclick="navigateTo('balances')" class="nav-item w-full flex items-center justify-between px-3 py-2.5 text-emerald-100/90">
+          <span class="flex items-center gap-2.5">
+            <span>☷</span>
+            <span>رصيد الموصلين</span>
+          </span>
+        </button>
+
+        <button type="button" data-nav="windowLogs" onclick="navigateTo('windowLogs')" class="nav-item w-full flex items-center justify-between px-3 py-2.5 text-emerald-100/90">
+          <span class="flex items-center gap-2.5">
+            <span>◷</span>
+            <span>سجل نوافذ الموصلين</span>
+          </span>
+        </button>
+
+        <button type="button" data-nav="courierApp" onclick="navigateTo('courierApp')" class="nav-item w-full flex items-center justify-between px-3 py-2.5 text-emerald-100/90">
+          <span class="flex items-center gap-2.5">
+            <span>🛵</span>
+            <span>تطبيق الموصل</span>
+          </span>
+          <span id="badgeCourierAppCount" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-700/80 text-slate-200 border border-slate-500/30">
+            0
+          </span>
+        </button>
+
+        <button type="button" data-nav="settings" onclick="navigateTo('settings')" class="nav-item active w-full flex items-center justify-between px-3 py-2.5 text-white">
+          <span class="flex items-center gap-2.5">
+            <span>⚙</span>
+            <span>الإعدادات</span>
+          </span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="pt-3 mt-4 border-t border-emerald-500/15 space-y-2.5">
+      <button type="button" onclick="logoutUnifiedSession()" class="w-full py-2.5 px-3 rounded-xl bg-rose-600/80 hover:bg-rose-600 border border-rose-400/40 text-white text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer transition">
+        <span>↩</span>
+        <span>تسجيل خروج الكاشير</span>
+      </button>
+
+      <div class="surface-sub p-2.5 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div id="sidebarFooterBrandName" class="text-xs font-extrabold text-white truncate">نظام وضاح الحزمي</div>
+          <div id="lastSavedText" class="text-[11px] text-emerald-300/75 font-semibold">آخر حفظ: 12:04:58 ص</div>
+        </div>
+        <span class="w-7 h-7 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-black flex items-center justify-center shrink-0">
+          و
+        </span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- منطقة المحتوى الرئيسية -->
+  <div id="mainContentShell" class="main-content-shell flex-1 flex flex-col">
+
+    <!-- شريط متابعة العمليات الفوري -->
+    <div id="liveActivityStrip" class="no-print bg-[#0d2119] px-3 sm:px-5 py-2 border-b border-emerald-500/15">
+      <div class="max-w-[1440px] mx-auto rounded-xl border border-emerald-500/45 bg-[#142e24]/90 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="liveEventBadge" class="shrink-0 px-2.5 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-400/50 text-emerald-300 text-xs font-extrabold">
+            تشغيل مباشر
+          </span>
+          <span id="liveEventText" class="text-xs sm:text-sm font-bold text-white truncate">
+            نظام وضاح الحزمي — فرع العليا جاهز لمتابعة الكاشير والموصلين والنوافذ
+          </span>
+        </div>
+        <div id="liveSummaryCounter" class="text-[11px] sm:text-xs font-bold text-emerald-200/90 shrink-0">
+          الطلبات: 0 • النوافذ المفتوحة: 0 • الموصلون: 3
+        </div>
+      </div>
+    </div>
+
+    <main class="flex-1 p-3 sm:p-5">
+      <div class="max-w-[1440px] mx-auto space-y-4">
+
+        <!-- 0. صفحة تسجيل الدخول الموحدة (تفتح أولاً عند عدم وجود جلسة نشطة) -->
+        <section id="view-login" class="view-section space-y-4">
+          <div class="surface-card max-w-lg mx-auto p-5 sm:p-6 space-y-5 border-2 border-emerald-400/30">
+            <div class="flex items-center justify-between border-b border-emerald-500/15 pb-4">
+              <div class="space-y-1">
+                <span id="loginBranchBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-extrabold">
+                  ● فرع العليا
+                </span>
+                <h1 id="loginMainTitle" class="text-xl sm:text-2xl font-black text-white">تسجيل الدخول — نظام وضاح الحزمي</h1>
+              </div>
+              <span class="w-11 h-11 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-lg font-black flex items-center justify-center shrink-0">
+                و
+              </span>
+            </div>
+
+            <form id="unifiedLoginForm" onsubmit="handleUnifiedLoginSubmit(event)" class="space-y-4">
+              <div>
+                <label for="unifiedLoginUserInput" class="block text-xs font-extrabold text-emerald-200 mb-1.5">
+                  بيانات الدخول
+                </label>
+                <input
+                  id="unifiedLoginUserInput"
+                  type="text"
+                  autocomplete="username"
+                  placeholder="أدخل بيانات الدخول"
+                  class="sys-input w-full text-sm font-bold"
+                  required
+                />
+              </div>
+
+              <div>
+                <label for="unifiedLoginPasswordInput" class="block text-xs font-extrabold text-emerald-200 mb-1.5">
+                  كلمة المرور
+                </label>
+                <input
+                  id="unifiedLoginPasswordInput"
+                  type="password"
+                  autocomplete="current-password"
+                  placeholder="كلمة المرور"
+                  class="sys-input w-full text-sm font-bold"
+                  required
+                />
+              </div>
+
+              <div id="unifiedLoginErrorBox" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-extrabold border bg-rose-500/20 border-rose-400/50 text-rose-200"></div>
+
+              <button type="submit" class="w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-black cursor-pointer transition shadow-lg">
+                دخول
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <!-- 1. قسم نظرة عامة -->
+        <section id="view-overview" class="view-section hidden space-y-4">
+          <div class="surface-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-bold">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  النظام يعمل بشكل طبيعي
+                </span>
+                <span id="overviewBranchPill" class="px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-200 text-xs font-bold">
+                  فرع العليا • متابعة مباشرة
+                </span>
+              </div>
+              <h1 id="overviewWelcomeHeading" class="text-xl sm:text-2xl font-black text-white">صباح الخير، نظام وضاح الحزمي</h1>
+              <p id="overviewSubtitleDesc" class="text-xs sm:text-sm text-emerald-100/70">متابعة فورية لحركة الطلبات والموصلين والنوافذ في فرع العليا مع رسومات بيانية دائرية وتفاصيل مالية وتشغيلية دقيقة.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="navigateTo('orders')" class="px-4 py-2 rounded-xl bg-[#1b3a2e] hover:bg-[#234a3b] border border-emerald-500/30 text-white text-xs sm:text-sm font-extrabold cursor-pointer">
+                إدارة الطلبات
+              </button>
+              <button type="button" onclick="navigateTo('courierApp')" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black cursor-pointer">
+                واجهة الموصل
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+            <div class="surface-card p-3.5 space-y-1">
+              <div class="flex items-center justify-between text-xs text-emerald-200/75 font-bold">
+                <span>طلبات اليوم</span>
+                <span>📄</span>
+              </div>
+              <div id="ovTodayOrdersCount" class="text-xl sm:text-2xl font-black text-white">0</div>
+              <div id="ovOrdersSubNote" class="text-[11px] text-emerald-300/65">من البيانات الحالية</div>
+            </div>
+
+            <div class="surface-card p-3.5 space-y-1">
+              <div class="flex items-center justify-between text-xs text-emerald-200/75 font-bold">
+                <span>مبيعات اليوم</span>
+                <span>💵</span>
+              </div>
+              <div id="ovTodaySalesAmount" class="text-xl sm:text-2xl font-black text-emerald-300">0 ريال</div>
+              <div id="ovCompletedCountNote" class="text-[11px] text-emerald-300/65">الطلبات المكتملة</div>
+            </div>
+
+            <div class="surface-card p-3.5 space-y-1">
+              <div class="flex items-center justify-between text-xs text-emerald-200/75 font-bold">
+                <span>متوسط قيمة التوصيل</span>
+                <span>◷</span>
+              </div>
+              <div id="ovAvgDelivery" class="text-xl sm:text-2xl font-black text-white">0 ريال</div>
+              <div class="text-[11px] text-emerald-300/65">من الطلبات المسلمة</div>
+            </div>
+
+            <div class="surface-card p-3.5 space-y-1">
+              <div class="flex items-center justify-between text-xs text-emerald-200/75 font-bold">
+                <span>موصلون نشطون</span>
+                <span>🛵</span>
+              </div>
+              <div id="ovActiveCouriers" class="text-xl sm:text-2xl font-black text-white">0</div>
+              <div id="ovWindowsOpenNote" class="text-[11px] text-emerald-300/65">حسب النوافذ والطلبات</div>
+            </div>
+
+            <div class="surface-card p-3.5 space-y-1">
+              <div class="flex items-center justify-between text-xs text-emerald-200/75 font-bold">
+                <span>نسبة التسليم والمطابقة</span>
+                <span>✓</span>
+              </div>
+              <div id="ovMatchDeliveryRate" class="text-xl sm:text-2xl font-black text-amber-300">0%</div>
+              <div id="ovMatchedCountNote" class="text-[11px] text-emerald-300/65">0 طلب متطابق</div>
+            </div>
+
+            <div class="surface-card p-3.5 space-y-1">
+              <div class="flex items-center justify-between text-xs text-emerald-200/75 font-bold">
+                <span>إجمالي المرتجعات</span>
+                <span>↩</span>
+              </div>
+              <div id="ovApprovedReturnsAmount" class="text-xl sm:text-2xl font-black text-rose-300">0 ريال</div>
+              <div id="ovPendingReturnsNote" class="text-[11px] text-emerald-300/65">0 بانتظار الاعتماد</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="surface-card p-4 space-y-3 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <h2 class="text-sm font-black text-white">توزيع التحصيل حسب الدفع</h2>
+                  <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[11px] font-extrabold">دائري</span>
+                </div>
+                <p class="text-[11px] text-emerald-200/65 mt-0.5">شبكة، نقدي، وتحويل للمبيعات المسجلة</p>
+              </div>
+              <div id="donutPaymentChart"></div>
+            </div>
+
+            <div class="surface-card p-4 space-y-3 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <h2 class="text-sm font-black text-white">توزيع حالة الطلبات الحالية</h2>
+                  <span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 text-[11px] font-extrabold">مباشر</span>
+                </div>
+                <p class="text-[11px] text-emerald-200/65 mt-0.5">متطابقة، مستلمة/متابعة، بانتظار الموصل، ملغاة</p>
+              </div>
+              <div id="donutOrderStatusChart"></div>
+            </div>
+
+            <div class="surface-card p-4 space-y-3 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <h2 class="text-sm font-black text-white">حصة الموصلين من المبالغ</h2>
+                  <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[11px] font-extrabold">الموصلون</span>
+                </div>
+                <p id="donutCouriersBranchSub" class="text-[11px] text-emerald-200/65 mt-0.5">نسب المبالغ المسجلة لكل موصل في فرع العليا</p>
+              </div>
+              <div id="donutCouriersChart"></div>
+            </div>
+
+            <div class="surface-card p-4 space-y-3 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <h2 class="text-sm font-black text-white">جودة التسليم والمطابقة</h2>
+                  <span class="px-2 py-0.5 rounded bg-teal-500/15 text-teal-300 text-[11px] font-extrabold">الأداء</span>
+                </div>
+                <p class="text-[11px] text-emerald-200/65 mt-0.5">مقارنة المبالغ المعتمدة والمرتجعات والطلبات</p>
+              </div>
+              <div id="donutQualityChart"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-4 surface-card p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-black text-white">تفاصيل التحصيل والمطابقة</h2>
+                <span id="ovReconciliationDiffBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[11px] font-extrabold">
+                  فرق 0 ريال
+                </span>
+              </div>
+              <div id="ovReconciliationDetails" class="space-y-2 text-xs"></div>
+            </div>
+
+            <div class="lg:col-span-4 surface-card p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-black text-white">أداء الموصلين الفوري</h2>
+                <button type="button" onclick="navigateTo('balances')" class="text-[11px] font-extrabold text-emerald-300 hover:underline cursor-pointer">
+                  عرض الكل ←
+                </button>
+              </div>
+              <div id="ovCouriersPerformanceList" class="space-y-2 text-xs"></div>
+            </div>
+
+            <div class="lg:col-span-4 surface-card p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-black text-white">أحدث العمليات والطلبات</h2>
+                <button type="button" onclick="navigateTo('orders')" class="text-[11px] font-extrabold text-emerald-300 hover:underline cursor-pointer">
+                  إدارة الطلبات ←
+                </button>
+              </div>
+              <div id="ovRecentActivityList" class="space-y-2 text-xs"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 surface-card p-4 sm:p-5 space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-sm sm:text-base font-black text-white">رسم بياني للمبيعات وحجم الطلبات</h2>
+                  <p class="text-xs text-emerald-200/65">مقارنة قيم العمليات والمبيعات حسب السجل الزمني</p>
+                </div>
+                <span id="ovChartTotalBadge" class="px-3 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-extrabold">
+                  0 ريال
+                </span>
+              </div>
+              <div id="overviewBarChart" class="surface-sub p-4 h-52 flex items-end justify-around gap-4"></div>
+            </div>
+
+            <div class="lg:col-span-5 surface-card p-4 sm:p-5 space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-sm sm:text-base font-black text-white">توزيع التحصيل حسب طريقة الدفع</h2>
+                  <p class="text-xs text-emerald-200/65">نسب شبكة، نقدي، وتحويل في التقارير الحالية</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-extrabold">
+                  تقرير فوري
+                </span>
+              </div>
+              <div id="paymentBreakdownList" class="space-y-3 pt-1"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. قسم إدارة الطلبات -->
+        <section id="view-orders" class="view-section hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-black text-white">طلبات الكاشير</h1>
+              <p class="text-xs sm:text-sm text-emerald-200/70">يسجل الكاشير القيمة فقط، ثم يطابقها النظام مع استلام الموصل.</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-extrabold">
+              إدخال مباشر نشط
+            </span>
+          </div>
+
+          <form id="cashierOrderForm" onsubmit="handleCashierOrderSubmit(event)" class="cashier-entry-box bg-gradient-to-br from-blue-700 via-blue-600 to-blue-800 border-2 border-blue-300 p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-white">
+              <div class="flex items-center gap-2 text-sm sm:text-base font-black">
+                <span>⚡</span>
+                <span>تسجيل طلب كاشير</span>
+              </div>
+              <span id="cashierWindowStatusBadge" class="px-2.5 py-0.5 rounded-full bg-blue-950/60 border border-blue-200/40 text-blue-100 text-[11px] font-extrabold">
+                لا يوجد نافذه مفتوحه
+              </span>
+              <span id="cashierEntryHintText" class="text-[11px] sm:text-xs text-blue-100/90 font-semibold">
+                يلزم وجود نافذة تشغيل مفتوحة لإدخال طلب جديد
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+              <div class="md:col-span-3">
+                <button id="cashierSaveOrderBtn" type="submit" class="btn-3d-cashier-save w-full py-3.5 px-4 font-black text-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                  ✓ حفظ طلب الكاشير
+                </button>
+              </div>
+              <div class="md:col-span-5">
+                <label for="cashierAmountInput" class="block text-xs font-extrabold text-blue-100 mb-1.5 text-left md:text-right">
+                  قيمة الطلب (ريال) — مستطيل مقلوب
+                </label>
+                <div class="inverted-rect-frame px-6 py-3 min-h-[76px] flex items-center">
+                  <input
+                    id="cashierAmountInput"
+                    type="number"
+                    step="0.01"
+                    min="0.01"
+                    placeholder="0.00"
+                    class="inverted-rect-input py-2 px-2 text-2xl sm:text-3xl font-black tracking-wide leading-none disabled:opacity-50 disabled:cursor-not-allowed"
+                  />
+                </div>
+              </div>
+              <div class="md:col-span-4">
+                <div class="crystal-clock-shell px-3 py-2 flex items-center justify-between gap-2.5" aria-label="ساعة كرستالية">
+                  <div class="crystal-dial">
+                    <span id="crystalHourHand" class="clock-hand-gold"></span>
+                    <span id="crystalMinuteHand" class="clock-hand-silver"></span>
+                    <span id="crystalSecondHand" class="clock-hand-second"></span>
+                    <span class="clock-center-pin"></span>
+                  </div>
+                  <div class="min-w-0 flex-1 text-right">
+                    <div class="flex items-center justify-between gap-1 text-[10px] font-extrabold">
+                      <span class="text-amber-200">ساعة كرستالية</span>
+                      <span class="text-slate-200/80">فضي • ذهبي</span>
+                    </div>
+                    <div id="crystalDigitalClock" class="phosphor-digits text-base sm:text-lg font-black leading-tight mt-0.5">
+                      12:00:00 ص
+                    </div>
+                    <div id="crystalClockDate" class="text-[10px] font-bold text-emerald-200/75 truncate">
+                      --
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-2.5">
+            <button type="button" data-status-tile="CASHIER_ENTRY" onclick="selectStatusTile('CASHIER_ENTRY')" class="status-tile status-tile-blue selected">
+              <div class="text-[11px] font-bold opacity-95">إدخال من الكاشير</div>
+              <div id="tileCountCashierEntry" class="text-xl font-black mt-1 text-left">0</div>
+            </button>
+
+            <button type="button" data-status-tile="UNRECORDED_BY_COURIER" onclick="selectStatusTile('UNRECORDED_BY_COURIER')" class="status-tile status-tile-sky">
+              <div class="text-[11px] font-extrabold">لم يسجلها الموصل</div>
+              <div id="tileCountUnrecorded" class="text-xl font-black mt-1 text-left">0</div>
+            </button>
+
+            <button type="button" data-status-tile="RECEIVED" onclick="selectStatusTile('RECEIVED')" class="status-tile status-tile-teal">
+              <div class="text-[11px] font-extrabold">طلبات مستلمة</div>
+              <div id="tileCountReceived" class="text-xl font-black mt-1 text-left">0</div>
+            </button>
+
+            <button type="button" data-status-tile="NEEDS_PROCESSING" onclick="selectStatusTile('NEEDS_PROCESSING')" class="status-tile status-tile-emerald">
+              <div class="text-[11px] font-bold">لم يسجلها الكاشر</div>
+              <div id="tileCountNeedsProcessing" class="text-xl font-black mt-1 text-left">0</div>
+            </button>
+
+            <button type="button" data-status-tile="MATCHED" onclick="selectStatusTile('MATCHED')" class="status-tile status-tile-amber">
+              <div class="text-[11px] font-extrabold">طلبات متطابقة</div>
+              <div id="tileCountMatched" class="text-xl font-black mt-1 text-left">0</div>
+            </button>
+
+            <button type="button" data-status-tile="CANCELLED" onclick="selectStatusTile('CANCELLED')" class="status-tile status-tile-rose">
+              <div class="text-[11px] font-bold">طلبات ملغاة</div>
+              <div id="tileCountCancelled" class="text-xl font-black mt-1 text-left">0</div>
+            </button>
+
+            <button type="button" data-status-tile="TRASH" onclick="selectStatusTile('TRASH')" class="status-tile status-tile-slate">
+              <div class="text-[11px] font-extrabold">مرتجع معلق</div>
+              <div id="tileCountTrash" class="text-xl font-black mt-1 text-left">0</div>
+            </button>
+          </div>
+
+          <div class="surface-card p-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+            <div class="lg:col-span-3">
+              <label for="ordersScopeSelect" class="block text-xs font-bold text-emerald-200/80 mb-1">النطاق</label>
+              <select id="ordersScopeSelect" onchange="renderOrdersView()" class="sys-select w-full text-xs sm:text-sm">
+                <option value="TODAY">اليوم</option>
+                <option value="ALL">كل الفترات</option>
+              </select>
+            </div>
+            <div class="lg:col-span-3">
+              <label for="ordersStatusFilter" class="block text-xs font-bold text-emerald-200/80 mb-1">الحالة</label>
+              <select id="ordersStatusFilter" onchange="renderOrdersView()" class="sys-select w-full text-xs sm:text-sm">
+                <option value="ALL">كل الحالات</option>
+                <option value="UNRECORDED">لم يسجلها الموصل</option>
+                <option value="MATCHED">متطابقة</option>
+                <option value="RECEIVED">مستلمة</option>
+                <option value="CANCELLED">ملغاة</option>
+                <option value="TRASH">سلة المحذوفات</option>
+              </select>
+            </div>
+            <div class="lg:col-span-3">
+              <label for="ordersCourierFilter" class="block text-xs font-bold text-emerald-200/80 mb-1">الموصل</label>
+              <select id="ordersCourierFilter" onchange="renderOrdersView()" class="sys-select w-full text-xs sm:text-sm">
+                <option value="ALL">كل الموصلين</option>
+              </select>
+            </div>
+            <div class="lg:col-span-3">
+              <label for="ordersSearchInput" class="block text-xs font-bold text-emerald-200/80 mb-1">بحث</label>
+              <input id="ordersSearchInput" type="text" oninput="renderOrdersView()" placeholder="ابحث برقم الطلب أو قيمة الطلب" class="sys-input w-full text-xs sm:text-sm" />
+            </div>
+          </div>
+
+          <div class="surface-card p-4 overflow-x-auto">
+            <table class="w-full text-right text-xs sm:text-sm min-w-[760px]">
+              <thead>
+                <tr class="border-b border-emerald-500/20 text-emerald-200/75">
+                  <th class="py-2.5 px-2.5">رقم الإدخال</th>
+                  <th class="py-2.5 px-2.5">مصدر التسجيل</th>
+                  <th class="py-2.5 px-2.5">القيمة</th>
+                  <th class="py-2.5 px-2.5">الحالة</th>
+                  <th class="py-2.5 px-2.5">الموصل</th>
+                  <th class="py-2.5 px-2.5">الوقت</th>
+                  <th class="py-2.5 px-2.5">إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="ordersListBody" class="divide-y divide-emerald-500/10"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 3. قسم مبيعات يومية -->
+        <section id="view-dailySales" class="view-section hidden space-y-4">
+          <div class="surface-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-black text-white">مبيعات يومية</h1>
+              <p class="text-xs sm:text-sm text-emerald-200/70">تابع المبيعات المكتملة والتحصيل حسب اليوم وطريقة الدفع والموصل.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="dailyPrintSizeSelect" onchange="applyPrintSize(this.value)" class="sys-select text-xs font-extrabold">
+                <option value="A4">حجم: A4 قياسي</option>
+                <option value="A5">حجم: A5 موجز</option>
+                <option value="80mm">حجم: 80mm حراري</option>
+              </select>
+              <button type="button" onclick="exportDailySalesCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black cursor-pointer">
+                تصدير CSV
+              </button>
+              <button type="button" onclick="executeReportOutput('PRINT_PDF', document.getElementById('dailyPrintSizeSelect')?.value || 'A4', 'مبيعات يومية')" class="px-3.5 py-2 rounded-xl bg-[#1b3a2e] hover:bg-[#234a3b] border border-emerald-500/30 text-white text-xs font-extrabold cursor-pointer">
+                طباعة / PDF
+              </button>
+              <button type="button" onclick="executeReportOutput('WHATSAPP', document.getElementById('dailyPrintSizeSelect')?.value || 'A4', 'مبيعات يومية')" class="px-3.5 py-2 rounded-xl bg-teal-500/20 hover:bg-teal-500/30 border border-teal-400/40 text-teal-200 text-xs font-extrabold cursor-pointer">
+                إرسال واتساب
+              </button>
+            </div>
+          </div>
+
+          <div class="surface-card p-3.5 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+            <div>
+              <label for="dailyCourierFilter" class="block text-xs font-bold text-emerald-200/80 mb-1">الموصل</label>
+              <select id="dailyCourierFilter" onchange="renderDailySalesView()" class="sys-select w-full text-xs sm:text-sm">
+                <option value="ALL">كل الموصلين</option>
+              </select>
+            </div>
+            <div>
+              <label for="dailyPaymentFilter" class="block text-xs font-bold text-emerald-200/80 mb-1">طريقة الدفع</label>
+              <select id="dailyPaymentFilter" onchange="renderDailySalesView()" class="sys-select w-full text-xs sm:text-sm">
+                <option value="ALL">كل طرق الدفع</option>
+                <option value="شبكة">شبكة</option>
+                <option value="نقدي">نقدي</option>
+                <option value="تحويل">تحويل</option>
+              </select>
+            </div>
+            <div>
+              <label for="dailyReportDate" class="block text-xs font-bold text-emerald-200/80 mb-1">تاريخ التقرير</label>
+              <input id="dailyReportDate" type="date" onchange="renderDailySalesView()" class="sys-input w-full text-xs sm:text-sm" />
+            </div>
+          </div>
+
+          <div class="surface-card p-3.5 sm:p-4 space-y-3 border border-emerald-400/25">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="space-y-0.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-sm font-black text-white">إظهار عمل آخر النوافذ المغلقة</span>
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-[11px] font-extrabold">
+                    شرط الحساب النشط فقط
+                  </span>
+                </div>
+                <p class="text-xs text-emerald-200/75">
+                  يعرض العمليات والطلبات المرتبطة بآخر النوافذ المغلقة لأصحاب الحسابات النشطة فقط، ويخفيها تلقائياً إذا كان حساب الموصل غير نشط.
+                </p>
+              </div>
+
+              <label class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-[#081510]/90 border border-emerald-400/35 cursor-pointer select-none">
+                <input
+                  id="showLastClosedActiveWindowsToggle"
+                  type="checkbox"
+                  onchange="toggleLastClosedActiveWindows(this.checked)"
+                  class="accent-emerald-400 w-4 h-4 rounded cursor-pointer"
+                />
+                <span id="lastClosedActiveToggleLabel" class="text-xs font-black text-emerald-200">
+                  إظهار عمل آخر النوافذ المغلقة
+                </span>
+              </label>
+            </div>
+
+            <div id="lastClosedActiveWindowsPanel" class="hidden space-y-2.5 pt-2 border-t border-emerald-500/15"></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+            <div class="surface-card p-4 space-y-1">
+              <div class="text-xs text-emerald-200/75 font-bold">إجمالي المبيعات المكتملة</div>
+              <div id="dsTotalCompletedSales" class="text-2xl font-black text-emerald-300">0 ريال</div>
+              <div id="dsCompletedOrdersSub" class="text-[11px] text-emerald-300/65">0 طلب مكتمل</div>
+            </div>
+            <div class="surface-card p-4 space-y-1">
+              <div class="text-xs text-emerald-200/75 font-bold">الطلبات المكتملة</div>
+              <div id="dsCompletedCount" class="text-2xl font-black text-white">0</div>
+              <div id="dsCompletionRateSub" class="text-[11px] text-emerald-300/65">نسبة الإنجاز اليومية 0%</div>
+            </div>
+            <div class="surface-card p-4 space-y-1">
+              <div class="text-xs text-emerald-200/75 font-bold">متوسط قيمة الطلب</div>
+              <div id="dsAvgOrderVal" class="text-2xl font-black text-white">0 ريال</div>
+              <div class="text-[11px] text-emerald-300/65">للطلبات المكتملة</div>
+            </div>
+            <div class="surface-card p-4 space-y-1">
+              <div class="text-xs text-emerald-200/75 font-bold">بانتظار الإكمال</div>
+              <div id="dsPendingCount" class="text-2xl font-black text-amber-300">0</div>
+              <div class="text-[11px] text-emerald-300/65">طلبات معلقة</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-4 surface-card p-4 space-y-3">
+              <h2 class="text-sm font-black text-white">ملخص التحصيل حسب طريقة الدفع</h2>
+              <div id="dsPaymentSummary" class="space-y-2.5 text-xs"></div>
+            </div>
+
+            <div class="lg:col-span-8 surface-card p-4 space-y-3 overflow-x-auto">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-black text-white">تفاصيل المبيعات</h2>
+                <span id="dsDetailsTotalBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-extrabold">
+                  الإجمالي: 0 ريال
+                </span>
+              </div>
+              <table class="w-full text-right text-xs min-w-[600px]">
+                <thead>
+                  <tr class="border-b border-emerald-500/20 text-emerald-200/75">
+                    <th class="py-2 px-2">رقم الطلب</th>
+                    <th class="py-2 px-2">الوقت</th>
+                    <th class="py-2 px-2">القيمة</th>
+                    <th class="py-2 px-2">الدفع</th>
+                    <th class="py-2 px-2">الموصل</th>
+                    <th class="py-2 px-2">الحالة</th>
+                  </tr>
+                </thead>
+                <tbody id="dailySalesTableBody" class="divide-y divide-emerald-500/10"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. قسم نوافذ تشغيل الموصلين -->
+        <section id="view-windows" class="view-section hidden space-y-4">
+          <div class="surface-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-black text-white">نوافذ تشغيل الموصلين</h1>
+              <p class="text-xs sm:text-sm text-emerald-200/70">افتح نافذة مستقلة لكل موصل، ثم أغلقها بعد مراجعة كامل عملياته.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="winCourierSelect" class="sys-select text-xs sm:text-sm"></select>
+              <button type="button" onclick="openCourierShiftWindow()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black cursor-pointer">
+                + فتح نافذة
+              </button>
+              <button type="button" onclick="sendWindowsExportWhatsApp()" class="px-3.5 py-2 rounded-xl bg-teal-500/20 hover:bg-teal-500/35 border border-teal-400/45 text-teal-200 text-xs sm:text-sm font-extrabold cursor-pointer transition">
+                📲 إرسال واتساب
+              </button>
+            </div>
+          </div>
+
+          <div class="surface-card p-4 sm:p-5 space-y-3">
+            <h2 class="text-sm font-black text-white">الموصلون وفتح نوافذهم</h2>
+            <div id="couriersDirectoryGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          </div>
+
+          <div class="surface-card p-4 sm:p-5 space-y-3">
+            <h2 class="text-sm font-black text-white">نوافذ التشغيل المفتوحة</h2>
+            <div id="openWindowsContainer" class="surface-sub p-5 text-center text-xs sm:text-sm text-emerald-200/65">
+              لا توجد نوافذ تشغيل مفتوحة.
+            </div>
+          </div>
+
+          <div class="surface-card p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-sm font-black text-white">سلة المحذوفات (سلة المرتجعات)</h2>
+                <p class="text-xs text-emerald-200/65">تستقبل مرتجعات الموصل: الموافقة تنقلها إلى طلبات ملغاة، أو إلغاء الاعتماد للموصل.</p>
+              </div>
+              <span id="returnsBasketBadge" class="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-extrabold">
+                0 مرتجع
+              </span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-right text-xs min-w-[620px]">
+                <thead>
+                  <tr class="border-b border-emerald-500/20 text-emerald-200/75">
+                    <th class="py-2 px-2">الطلب</th>
+                    <th class="py-2 px-2">الموصل</th>
+                    <th class="py-2 px-2">مبلغ المرتجع</th>
+                    <th class="py-2 px-2">الحالة</th>
+                    <th class="py-2 px-2">اعتماد الكاشير</th>
+                  </tr>
+                </thead>
+                <tbody id="returnsBasketBody" class="divide-y divide-emerald-500/10"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. قسم التقارير والتحليلات -->
+        <section id="view-analytics" class="view-section hidden space-y-4">
+          <div class="surface-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-black text-white">التقارير والتحليلات</h1>
+              <p class="text-xs sm:text-sm text-emerald-200/70">نظرة دقيقة على المبيعات والتحصيل وأداء فريق التوصيل مع إخراج مخصص.</p>
+            </div>
+            <div class="inline-flex rounded-xl bg-[#081510] p-1 border border-emerald-500/20 text-xs font-bold">
+              <button type="button" data-period="TODAY" onclick="setAnalyticsPeriod('TODAY')" class="analytics-period-btn px-3 py-1 rounded-lg bg-emerald-500 text-slate-950 font-black cursor-pointer">
+                اليوم
+              </button>
+              <button type="button" data-period="WEEK" onclick="setAnalyticsPeriod('WEEK')" class="analytics-period-btn px-3 py-1 rounded-lg text-emerald-200/80 hover:text-white cursor-pointer">
+                هذا الأسبوع
+              </button>
+              <button type="button" data-period="MONTH" onclick="setAnalyticsPeriod('MONTH')" class="analytics-period-btn px-3 py-1 rounded-lg text-emerald-200/80 hover:text-white cursor-pointer">
+                هذا الشهر
+              </button>
+            </div>
+          </div>
+
+          <div class="no-print surface-card p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm sm:text-base font-black text-white">إعداد إخراج التقرير (PDF / طباعة بأحجام / واتساب)</h2>
+                <p id="reportRecipientHint" class="text-xs text-emerald-200/70">
+                  رقم واتساب التقارير المعتمد: غير محدد بعد (يمكن ضبطه من الإعدادات)
+                </p>
+              </div>
+              <span id="activePrintSizeBadge" class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-extrabold">
+                الحجم النشط: A4 قياسي
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+              <div class="md:col-span-4">
+                <label for="reportOutputTypeSelect" class="block text-xs font-bold text-emerald-200/85 mb-1">نوع الإخراج / الإرسال</label>
+                <select id="reportOutputTypeSelect" onchange="syncReportOutputControls()" class="sys-select w-full text-xs sm:text-sm">
+                  <option value="PRINT_PDF">طباعة / حفظ PDF مباشرة</option>
+                  <option value="WHATSAPP">إرسال رسالة واتساب للرقم المخصص</option>
+                </select>
+              </div>
+
+              <div class="md:col-span-4">
+                <label for="reportPaperSizeSelect" class="block text-xs font-bold text-emerald-200/85 mb-1">حجم التقرير / الطباعة المحدد</label>
+                <select id="reportPaperSizeSelect" onchange="handleReportSizeChange(this.value)" class="sys-select w-full text-xs sm:text-sm">
+                  <option value="A4">A4 قياسي (تقرير كامل منسق)</option>
+                  <option value="A5">A5 موجز (نصف صفحة / ملخص)</option>
+                  <option value="80mm">80mm حراري (إيصال كاشير / طابعة حرارية)</option>
+                </select>
+              </div>
+
+              <div class="md:col-span-4 flex items-center gap-2">
+                <button id="executeReportActionBtn" type="button" onclick="triggerSelectedReportOutput()" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black cursor-pointer transition">
+                  🖨️ طباعة / PDF بالحجم المحدد
+                </button>
+              </div>
+            </div>
+
+            <div id="reportSizeSpecsBar" class="surface-sub px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-200/80">
+              <span>مواصفات القياس المحدد: <strong id="reportSizeSpecText" class="text-white">A4 (210mm × 297mm) — عرض تفصيلي كامل للجداول والمؤشرات</strong></span>
+              <button type="button" onclick="navigateTo('settings')" class="text-emerald-300 font-extrabold hover:underline cursor-pointer">
+                تعديل رقم واتساب التقارير ←
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+            <div class="surface-card p-4 space-y-1">
+              <div class="flex items-center justify-between text-xs text-emerald-200/75 font-bold">
+                <span>إجمالي المبيعات</span>
+                <span>💵</span>
+              </div>
+              <div id="anTotalSales" class="text-2xl font-black text-emerald-300">0 ريال</div>
+            </div>
+
+            <div class="surface-card p-4 space-y-1">
+              <div class="flex items-center justify-between text-xs text-emerald-200/75 font-bold">
+                <span>إجمالي الطلبات</span>
+                <span>📄</span>
+              </div>
+              <div id="anTotalOrders" class="text-2xl font-black text-white">0</div>
+            </div>
+
+            <div class="surface-card p-4 space-y-1">
+              <div class="flex items-center justify-between text-xs text-emerald-200/75 font-bold">
+                <span>نسبة التسليم</span>
+                <span>✓</span>
+              </div>
+              <div id="anDeliveryRate" class="text-2xl font-black text-white">0%</div>
+            </div>
+
+            <div class="surface-card p-4 space-y-1">
+              <div class="flex items-center justify-between text-xs text-emerald-200/75 font-bold">
+                <span>المرتجعات المعتمدة</span>
+                <span>↩</span>
+              </div>
+              <div id="anApprovedReturns" class="text-2xl font-black text-amber-300">0 ريال</div>
+            </div>
+          </div>
+
+          <div class="surface-card p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-black text-white">ملخص التقرير المنسق حسب الحجم المختار</h2>
+              <button type="button" onclick="copyFormattedReportText()" class="no-print px-3 py-1 rounded-lg bg-[#081510] hover:bg-[#1b3a2e] border border-emerald-500/25 text-emerald-200 text-xs font-bold cursor-pointer">
+                نسخ نص التقرير
+              </button>
+            </div>
+            <pre id="formattedReportPreviewBox" class="surface-sub p-3.5 text-xs text-emerald-100 whitespace-pre-wrap leading-relaxed font-semibold"></pre>
+          </div>
+        </section>
+
+        <!-- 6. قسم رصيد الموصلين -->
+        <section id="view-balances" class="view-section hidden space-y-4">
+          <div class="surface-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-black text-white">رصيد الموصلين وتقارير النوافذ</h1>
+              <p class="text-xs sm:text-sm text-emerald-200/70">الموصلون النشطون فقط • تفاصيل التسوية من الفتح حتى الإغلاق.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="balancesPeriodFilter" onchange="renderBalancesView()" class="sys-select text-xs sm:text-sm">
+                <option value="MONTH">الشهر الحالي</option>
+                <option value="TODAY">اليوم</option>
+                <option value="ALL">كل الفترات</option>
+              </select>
+              <select id="balancesPrintSizeSelect" onchange="applyPrintSize(this.value)" class="sys-select text-xs font-extrabold">
+                <option value="A4">حجم: A4 قياسي</option>
+                <option value="A5">حجم: A5 موجز</option>
+                <option value="80mm">حجم: 80mm حراري</option>
+              </select>
+              <button type="button" onclick="shareBalancesSummary()" class="px-3.5 py-2 rounded-xl bg-[#1b3a2e] hover:bg-[#234a3b] border border-emerald-500/30 text-white text-xs font-extrabold cursor-pointer">
+                مشاركة واتساب
+              </button>
+              <button type="button" onclick="executeReportOutput('PRINT_PDF', document.getElementById('balancesPrintSizeSelect')?.value || 'A4', 'رصيد الموصلين')" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black cursor-pointer">
+                طباعة / PDF
+              </button>
+            </div>
+          </div>
+
+          <div id="courierBalanceCards" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+
+          <div class="surface-card p-4 space-y-3 overflow-x-auto">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm sm:text-base font-black text-white">جدول ملخص الشغل والمرتجع والتحصيل والعجز / الفائض</h2>
+                <p class="text-[11px] text-emerald-200/70">بيان تفصيلي لكل موصل يشمل إجمالي الشغل، المرتجع، التوصيل الصافي، الدفع كاش وشبكة، وصافي العجز أو الفائض.</p>
+              </div>
+              <span id="courierSummaryTableTotalBadge" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-extrabold">
+                إجمالي الشغل: 0 ريال
+              </span>
+            </div>
+            <table class="w-full text-right text-xs min-w-[880px]">
+              <thead>
+                <tr class="border-b border-emerald-500/20 text-emerald-200/80">
+                  <th class="py-2.5 px-2">الموصل</th>
+                  <th class="py-2.5 px-2">إجمالي الشغل</th>
+                  <th class="py-2.5 px-2">إجمالي المرتجع</th>
+                  <th class="py-2.5 px-2">إجمالي التوصيل الصافي</th>
+                  <th class="py-2.5 px-2">إجمالي الدفع شبكة</th>
+                  <th class="py-2.5 px-2">إجمالي الدفع كاش</th>
+                  <th class="py-2.5 px-2">إجمالي الدفع (كاش وشبكة)</th>
+                  <th class="py-2.5 px-2">إجمالي العجز أو الفائض</th>
+                </tr>
+              </thead>
+              <tbody id="courierWorkSettlementTableBody" class="divide-y divide-emerald-500/10"></tbody>
+            </table>
+          </div>
+
+          <div class="surface-card p-4 overflow-x-auto">
+            <table class="w-full text-right text-xs min-w-[740px]">
+              <thead>
+                <tr class="border-b border-emerald-500/20 text-emerald-200/75">
+                  <th class="py-2.5 px-2">الموصل</th>
+                  <th class="py-2.5 px-2">النوافذ</th>
+                  <th class="py-2.5 px-2">الطلبات</th>
+                  <th class="py-2.5 px-2">المتوسط</th>
+                  <th class="py-2.5 px-2">المسافة</th>
+                  <th class="py-2.5 px-2">كاش</th>
+                  <th class="py-2.5 px-2">شبكة</th>
+                  <th class="py-2.5 px-2">عجز / فائض</th>
+                </tr>
+              </thead>
+              <tbody id="courierBalancesTableBody" class="divide-y divide-emerald-500/10"></tbody>
+            </table>
+          </div>
+
+          <div id="courierDetailsCards" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+        </section>
+
+        <!-- 7. قسم سجل نوافذ الموصلين -->
+        <section id="view-windowLogs" class="view-section hidden space-y-4">
+          <div class="surface-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-black text-white">سجل نوافذ الموصلين</h1>
+              <p class="text-xs sm:text-sm text-emerald-200/70">كل العمليات المحفوظة من لحظة فتح النافذة حتى إغلاقها، مع جدول شغل آخر النوافذ المغلقة للحسابات النشطة.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 no-print">
+              <select id="logsPrintSizeSelect" onchange="applyPrintSize(this.value)" class="sys-select text-xs font-extrabold">
+                <option value="A4">حجم: A4 قياسي</option>
+                <option value="A5">حجم: A5 موجز</option>
+                <option value="80mm">حجم: 80mm حراري</option>
+              </select>
+              <button type="button" onclick="printLastClosedActiveWindowsTable()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black cursor-pointer transition">
+                🖨️ طباعة / PDF (آخر النوافذ النشطة)
+              </button>
+              <button type="button" onclick="sendLastClosedActiveWindowsWhatsApp()" class="px-3.5 py-2 rounded-xl bg-teal-500/20 hover:bg-teal-500/35 border border-teal-400/45 text-teal-200 text-xs font-extrabold cursor-pointer transition">
+                📲 إرسال واتساب (آخر النوافذ النشطة)
+              </button>
+            </div>
+          </div>
+
+          <!-- جدول بيانات مخصص: شغل آخر النوافذ المغلقة (حسابات نشطة) -->
+          <div id="lastClosedActiveWindowsLogCard" class="surface-card p-4 sm:p-5 space-y-3 border border-emerald-400/35">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="space-y-0.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 class="text-sm sm:text-base font-black text-white">شغل آخر النوافذ المغلقة — حسابات نشطة</h2>
+                  <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-extrabold">
+                    الحسابات النشطة فقط
+                  </span>
+                </div>
+                <p id="lastClosedActiveLogSubtitle" class="text-xs text-emerald-200/75">
+                  يعرض آخر نافذة مغلقة لكل موصل حسابه نشط حالياً مع تفاصيل الشغل والمرتجع والكاش والشبكة والعجز أو الفائض.
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 no-print">
+                <span id="lastClosedActiveLogSummaryPill" class="px-3 py-1 rounded-lg bg-[#081510]/90 border border-emerald-500/25 text-emerald-300 text-xs font-extrabold">
+                  0 نافذة • 0 ريال
+                </span>
+                <button type="button" onclick="sendLastClosedActiveWindowsWhatsApp()" class="px-3 py-1.5 rounded-xl bg-teal-500/20 hover:bg-teal-500/35 border border-teal-400/45 text-teal-200 text-xs font-extrabold cursor-pointer transition">
+                  📲 إرسال واتساب
+                </button>
+                <button type="button" onclick="printLastClosedActiveWindowsTable()" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black cursor-pointer transition">
+                  🖨️ طباعة / PDF
+                </button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-right text-xs min-w-[860px]">
+                <thead>
+                  <tr class="border-b border-emerald-500/25 text-emerald-200/85 bg-[#081510]/55">
+                    <th class="py-2.5 px-2.5">اسم الموصل</th>
+                    <th class="py-2.5 px-2.5">وقت الفتح</th>
+                    <th class="py-2.5 px-2.5">وقت الإغلاق</th>
+                    <th class="py-2.5 px-2.5">إجمالي الشغل</th>
+                    <th class="py-2.5 px-2.5">المرتجع المعتمد</th>
+                    <th class="py-2.5 px-2.5">الدفع كاش</th>
+                    <th class="py-2.5 px-2.5">الدفع شبكة</th>
+                    <th class="py-2.5 px-2.5">العجز أو الفائض</th>
+                    <th class="py-2.5 px-2.5">حالة الحساب</th>
+                  </tr>
+                </thead>
+                <tbody id="lastClosedActiveWindowsTableBody" class="divide-y divide-emerald-500/10"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="surface-card p-3.5 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end no-print">
+            <div>
+              <label for="logOpTypeFilter" class="block text-xs font-bold text-emerald-200/80 mb-1">نوع العملية</label>
+              <select id="logOpTypeFilter" onchange="renderWindowLogsView()" class="sys-select w-full text-xs sm:text-sm">
+                <option value="ALL">كل العمليات</option>
+                <option value="CASHIER">إدخال من الكاشير</option>
+                <option value="COURIER">تسجيل موصل</option>
+                <option value="RETURN">مرتجع</option>
+              </select>
+            </div>
+            <div>
+              <label for="logWindowFilter" class="block text-xs font-bold text-emerald-200/80 mb-1">النافذة</label>
+              <select id="logWindowFilter" onchange="renderWindowLogsView()" class="sys-select w-full text-xs sm:text-sm">
+                <option value="CLOSED">كل النوافذ المغلقة</option>
+                <option value="ALL">كل النوافذ</option>
+              </select>
+            </div>
+            <div>
+              <label for="logCourierFilter" class="block text-xs font-bold text-emerald-200/80 mb-1">الموصل</label>
+              <select id="logCourierFilter" onchange="renderWindowLogsView()" class="sys-select w-full text-xs sm:text-sm">
+                <option value="ALL">كل الموصلين</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="surface-card p-4 space-y-3 overflow-x-auto">
+            <h2 class="text-sm font-black text-white">كل النوافذ المغلقة</h2>
+            <div id="closedWindowsEmptyNotice" class="text-center text-xs text-emerald-200/60 py-2">
+              لا توجد نوافذ مطابقة
+            </div>
+            <table class="w-full text-right text-xs min-w-[650px]">
+              <thead>
+                <tr class="border-b border-emerald-500/20 text-emerald-200/75">
+                  <th class="py-2.5 px-2">الطلب</th>
+                  <th class="py-2.5 px-2">الموصل</th>
+                  <th class="py-2.5 px-2">القيمة</th>
+                  <th class="py-2.5 px-2">الحالة</th>
+                  <th class="py-2.5 px-2">وقت التسجيل</th>
+                </tr>
+              </thead>
+              <tbody id="windowLogsTableBody" class="divide-y divide-emerald-500/10"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 8. قسم تطبيق الموصل -->
+        <section id="view-courierApp" class="view-section hidden space-y-4">
+          <div class="surface-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-black text-white">تطبيق الموصل</h1>
+              <p class="text-xs sm:text-sm text-emerald-200/70">مرتبط لحظياً بالكاشير والنوافذ والمرتجعات — جاهز للفصل عند الانتهاء.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label for="activeCourierSelect" class="text-xs font-bold text-emerald-200/80">الموصل النشط:</label>
+              <select id="activeCourierSelect" onchange="handleActiveCourierSelectChange(this.value)" class="sys-select text-xs sm:text-sm"></select>
+              <span id="courierLockBadge" class="hidden px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[11px] font-extrabold">
+                🔒 مقفل على الحساب الحالي
+              </span>
+            </div>
+          </div>
+
+          <div id="courierLoginCard" class="surface-card p-5 max-w-md mx-auto space-y-4">
+            <div class="flex items-center justify-between border-b border-emerald-500/15 pb-3">
+              <div>
+                <div class="text-[11px] text-emerald-300/75 font-bold">الرئيسية / تطبيق الموصل</div>
+                <h2 class="text-lg font-black text-white">تطبيق الموصل</h2>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-7 h-7 rounded-lg bg-[#081510] border border-emerald-500/20 flex items-center justify-center text-xs">☰</span>
+                <span class="relative w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-xs text-amber-300">
+                  🔔
+                  <span class="w-2 h-2 rounded-full bg-rose-500 absolute -top-0.5 -right-0.5"></span>
+                </span>
+              </div>
+            </div>
+
+            <div class="space-y-3">
+              <div>
+                <h3 class="text-sm font-black text-white">تسجيل دخول الموصل</h3>
+                <p id="selectedCourierHint" class="text-xs text-emerald-300 font-bold mt-0.5">الحساب المحدد: سالم الحربي</p>
+              </div>
+
+              <div>
+                <label for="courierUsernameInput" class="block text-xs font-bold text-emerald-200/80 mb-1">اسم المستخدم</label>
+                <input id="courierUsernameInput" type="text" placeholder="أدخل اسم المستخدم" class="sys-input w-full text-xs sm:text-sm" />
+              </div>
+
+              <div>
+                <label for="courierPasswordInput" class="block text-xs font-bold text-emerald-200/80 mb-1">كلمة المرور</label>
+                <input id="courierPasswordInput" type="password" placeholder="أدخل كلمة المرور" class="sys-input w-full text-xs sm:text-sm" />
+              </div>
+
+              <button type="button" onclick="loginToCourierApp()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-black cursor-pointer transition">
+                دخول الموصل
+              </button>
+            </div>
+          </div>
+
+          <div id="courierWorkspaceCard" class="hidden space-y-4">
+            <div class="surface-card p-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-extrabold">
+                  ● متصل بحساب الموصل
+                </span>
+                <h2 id="loggedCourierTitle" class="text-lg font-black text-white mt-1"></h2>
+                <p class="text-[11px] text-amber-200/80 font-semibold mt-0.5">
+                  لا يمكن التبديل إلى موصل آخر أثناء الجلسة النشطة؛ اضغط «تسجيل خروج» أولاً لتغيير الحساب.
+                </p>
+              </div>
+              <button type="button" onclick="logoutCourierApp()" class="px-3.5 py-2 rounded-xl bg-rose-600/85 hover:bg-rose-600 border border-rose-400/40 text-white text-xs font-extrabold cursor-pointer transition">
+                تسجيل خروج
+              </button>
+            </div>
+
+            <form id="courierOrderForm" onsubmit="handleCourierOrderSubmit(event)" class="courier-entry-box p-4 sm:p-5 space-y-3.5 text-white">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-sm sm:text-base font-black text-white">تسجيل طلب موصل</h3>
+                <span id="courierEntryWindowBadge" class="px-2.5 py-0.5 rounded-full bg-blue-950/60 border border-blue-200/40 text-blue-100 text-[11px] font-extrabold">
+                  لا يوجد نافذه مفتوحه
+                </span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                <div class="sm:col-span-8">
+                  <label for="courierOrderAmount" class="block text-xs font-extrabold text-blue-100 mb-1.5">
+                    قيمة الطلب (ريال)
+                  </label>
+                  <input
+                    id="courierOrderAmount"
+                    type="number"
+                    step="0.01"
+                    min="0.01"
+                    placeholder="0.00 ريال"
+                    class="w-full py-3.5 px-4 rounded-xl bg-slate-950/85 border-2 border-blue-200/70 text-white placeholder-blue-200/45 text-xl sm:text-2xl font-black outline-none focus:border-emerald-300 focus:ring-2 focus:ring-emerald-300/30 disabled:opacity-50 disabled:cursor-not-allowed"
+                    required
+                  />
+                </div>
+                <div class="sm:col-span-4">
+                  <button id="courierSaveOrderBtn" type="submit" class="btn-3d-save w-full py-3.5 px-4 text-base font-black cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                    حفظ
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <button
+                type="button"
+                id="courier3dTileGreen"
+                data-courier-3d="GREEN"
+                onclick="selectCourier3dCard('GREEN')"
+                class="courier-3d-tile courier-3d-green is-active flex items-center justify-between gap-3"
+              >
+                <div class="space-y-1">
+                  <div class="text-xs font-black opacity-95">الطلبات المستلمة / المدخلة</div>
+                  <div class="text-[11px] font-bold opacity-90">اضغط لعرض الطلبات التي أدخلها الموصل</div>
+                </div>
+                <div id="courier3dCountGreen" class="text-2xl sm:text-3xl font-black leading-none shrink-0">0</div>
+              </button>
+
+              <button
+                type="button"
+                id="courier3dTileRed"
+                data-courier-3d="RED"
+                onclick="selectCourier3dCard('RED')"
+                class="courier-3d-tile courier-3d-red flex items-center justify-between gap-3"
+              >
+                <div class="space-y-1">
+                  <div class="text-xs font-black opacity-95">الطلبات الملغاة (المعتمدة)</div>
+                  <div class="text-[11px] font-bold opacity-90">اضغط لعرض المرتجعات التي وافق عليها الكاشير</div>
+                </div>
+                <div id="courier3dCountRed" class="text-2xl sm:text-3xl font-black leading-none shrink-0">0</div>
+              </button>
+
+              <button
+                type="button"
+                id="courier3dTileYellow"
+                data-courier-3d="YELLOW"
+                onclick="selectCourier3dCard('YELLOW')"
+                class="courier-3d-tile courier-3d-yellow flex items-center justify-between gap-3"
+              >
+                <div class="space-y-1">
+                  <div class="text-xs font-black">طلبات لم يوافق عليها الكاشير</div>
+                  <div class="text-[11px] font-extrabold opacity-90">اضغط لعرض الطلبات المعلقة بانتظار الكاشير</div>
+                </div>
+                <div id="courier3dCountYellow" class="text-2xl sm:text-3xl font-black leading-none shrink-0">0</div>
+              </button>
+            </div>
+
+            <form onsubmit="handleCourierReturnSubmit(event)" class="surface-card p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-sm font-black text-white">إنشاء مرتجع موصل</h3>
+                <span id="courierReturnWindowBadge" class="px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 text-[11px] font-extrabold">
+                  لا يوجد نافذه مفتوحه
+                </span>
+              </div>
+              <p id="courierReturnPolicyNote" class="text-[11px] text-amber-200/85 font-semibold">
+                يشترط وجود نافذة تشغيل مفتوحة والحد الأقصى لمبلغ المرتجع 100 ريال.
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                <div class="sm:col-span-4">
+                  <input id="courierReturnAmount" type="number" step="0.01" min="0.01" max="100" placeholder="مبلغ المرتجع (حد أقصى 100 ريال)" class="sys-input w-full text-sm disabled:opacity-50 disabled:cursor-not-allowed" required />
+                </div>
+                <div class="sm:col-span-5">
+                  <input id="courierReturnReason" type="text" placeholder="سبب المرتجع (اختياري)" class="sys-input w-full text-sm disabled:opacity-50 disabled:cursor-not-allowed" />
+                </div>
+                <div class="sm:col-span-3">
+                  <button id="courierReturnSubmitBtn" type="submit" class="w-full py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                    إرسال المرتجع لاعتماد الكاشير
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <div class="surface-card p-4 overflow-x-auto">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 id="courierSelectedListTitle" class="text-sm font-black text-white">الطلبات التي أدخلها الموصل</h3>
+                  <button
+                    type="button"
+                    id="courierToggleCurrentOrdersBtn"
+                    onclick="toggleCourierOrdersListVisibility()"
+                    class="px-2.5 py-1 rounded-lg bg-[#081510] hover:bg-[#1b3a2e] border border-emerald-500/30 text-emerald-200 text-[11px] font-extrabold cursor-pointer transition"
+                  >
+                    إخفاء القائمة
+                  </button>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full bg-slate-800/90 border border-emerald-500/25 text-emerald-200/85 text-[11px] font-bold">
+                    🔒 الطلبات المدخلة للعرض فقط ولا يمكن تعديلها
+                  </span>
+                  <span id="courierWindowStatusPill" class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[11px] font-extrabold">
+                    لا يوجد نافذه مفتوحه
+                  </span>
+                </div>
+              </div>
+              <div id="courierSelectedListWrapper">
+                <table class="w-full text-right text-xs min-w-[500px]">
+                  <thead>
+                    <tr id="courierMyOrdersTheadRow" class="border-b border-emerald-500/20 text-emerald-200/75">
+                      <th class="py-2 px-2">رقم الطلب</th>
+                      <th class="py-2 px-2">المصدر</th>
+                      <th class="py-2 px-2">القيمة</th>
+                      <th class="py-2 px-2">الحالة</th>
+                      <th class="py-2 px-2">الوقت</th>
+                    </tr>
+                  </thead>
+                  <tbody id="courierMyOrdersBody" class="divide-y divide-emerald-500/10"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. قسم الإعدادات -->
+        <section id="view-settings" class="view-section hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-black text-white">الإعدادات</h1>
+              <p class="text-xs sm:text-sm text-emerald-200/70">تعديل اسم الفرع، إدارة حسابات الموصلين، واتساب، ونغمات التنبيه وحالة الاتصال.</p>
+            </div>
+            <span id="firebaseConnectionBadge" class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-extrabold">
+              ● متصل وجاهز
+            </span>
+          </div>
+
+          <!-- بطاقة تعديل اسم الفرع الفوري -->
+          <div id="branchNameSettingsCard" class="surface-card p-4 sm:p-5 space-y-3 border border-emerald-400/30">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="space-y-0.5">
+                <h2 class="text-base font-black text-white">إعداد اسم الفرع</h2>
+                <p class="text-xs text-emerald-200/75">
+                  يظهر اسم الفرع الحالي في الشريط العلوي، القائمة الجانبية، العناوين، التقارير، رسائل واتساب، وتنبيهات العجز.
+                </p>
+              </div>
+              <span id="currentBranchActiveBadge" class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-extrabold">
+                الفرع الحالي: فرع العليا
+              </span>
+            </div>
+
+            <form id="branchNameSettingsForm" onsubmit="handleSaveBranchName(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+              <div class="sm:col-span-8">
+                <label for="branchNameInput" class="block text-xs font-extrabold text-emerald-200 mb-1">اسم الفرع</label>
+                <input
+                  id="branchNameInput"
+                  type="text"
+                  placeholder="مثال: فرع العليا"
+                  class="sys-input w-full text-sm font-black"
+                  required
+                />
+              </div>
+              <div class="sm:col-span-4 flex items-center gap-2">
+                <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black cursor-pointer transition shadow">
+                  ✓ حفظ اسم الفرع
+                </button>
+                <button type="button" onclick="resetDefaultBranchName()" class="py-2.5 px-3 rounded-xl bg-[#081510] hover:bg-[#1b3a2e] border border-emerald-500/25 text-emerald-200 text-xs font-bold cursor-pointer">
+                  افتراضي
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div id="storageModeStatusCard" class="surface-card p-4 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span id="storageModeTitle" class="text-sm font-black text-white">حالة مصدر البيانات: جاهز للعمل والمعاينة الفورية</span>
+              </div>
+              <span id="storageDocPathBadge" class="px-2.5 py-0.5 rounded-full bg-[#081510] border border-emerald-500/25 text-[11px] font-bold text-emerald-200/80">
+                المستند: wasel_systems/waddah-ali_alulya
+              </span>
+            </div>
+            <p id="storageModeDescription" class="text-xs text-emerald-100/80 leading-relaxed">
+              البيانات تُحفظ وتُحدّث مباشرة في الجلسة والذاكرة المحلية مع كامل واجهات الكاشير والموصل والتقارير.
+            </p>
+            <div id="storageSyncMetaText" class="text-[11px] text-emerald-300/75 font-semibold">
+              آخر مزامنة: لم تتم بعد
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 surface-card p-4 sm:p-5 space-y-3">
+              <h2 class="text-base font-black text-white">إضافة موصل جديد</h2>
+              <form id="addCourierForm" onsubmit="handleAddCourierAccount(event)" class="space-y-3">
+                <input id="editingCourierId" type="hidden" />
+                <div>
+                  <label for="courierNameInput" class="block text-xs font-bold text-emerald-200/80 mb-1">اسم الموصل</label>
+                  <input id="courierNameInput" type="text" placeholder="مثال: خالد العتيبي" class="sys-input w-full text-xs sm:text-sm" required />
+                </div>
+
+                <div>
+                  <label for="courierUsernameField" class="block text-xs font-bold text-emerald-200/80 mb-1">اسم المستخدم</label>
+                  <input id="courierUsernameField" type="text" placeholder="مثال: courier2" class="sys-input w-full text-xs sm:text-sm" required />
+                </div>
+
+                <div>
+                  <label for="courierPhoneField" class="block text-xs font-bold text-emerald-200/80 mb-1">رقم الجوال</label>
+                  <input id="courierPhoneField" type="text" placeholder="05xxxxxxxx" class="sys-input w-full text-xs sm:text-sm" />
+                </div>
+
+                <div>
+                  <label for="courierPasswordField" class="block text-xs font-bold text-emerald-200/80 mb-1">كلمة المرور</label>
+                  <input id="courierPasswordField" type="text" placeholder="كلمة المرور" class="sys-input w-full text-xs sm:text-sm" required />
+                </div>
+
+                <div class="flex items-center gap-2 pt-1">
+                  <button id="courierSubmitBtn" type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black cursor-pointer transition">
+                    + إضافة موصل
+                  </button>
+                  <button type="button" onclick="resetCourierForm()" class="py-2.5 px-3 rounded-xl bg-[#081510] hover:bg-[#1b3a2e] border border-emerald-500/25 text-emerald-200 text-xs font-bold cursor-pointer">
+                    تفريغ
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <div class="lg:col-span-5 surface-card p-4 sm:p-5 space-y-3">
+              <h2 class="text-base font-black text-white">إعدادات التنبيهات وواتساب</h2>
+
+              <div>
+                <label for="whatsappReportNumber" class="block text-xs font-bold text-emerald-200/80 mb-1">رقم واتساب التقارير</label>
+                <input id="whatsappReportNumber" type="text" oninput="saveSettingsConfig()" placeholder="9665xxxxxxxx" class="sys-input w-full text-xs sm:text-sm" />
+              </div>
+
+              <div>
+                <label for="whatsappMessageType" class="block text-xs font-bold text-emerald-200/80 mb-1">نوع الرسالة</label>
+                <select id="whatsappMessageType" onchange="saveSettingsConfig()" class="sys-select w-full text-xs sm:text-sm">
+                  <option value="ملخص يومي">ملخص يومي</option>
+                  <option value="تقرير تفصيلي">تقرير تفصيلي</option>
+                  <option value="تسوية النوافذ">تسوية النوافذ</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="whatsappSendMode" class="block text-xs font-bold text-emerald-200/80 mb-1">طريقة الإرسال</label>
+                <select id="whatsappSendMode" onchange="saveSettingsConfig()" class="sys-select w-full text-xs sm:text-sm">
+                  <option value="مباشر">مباشر</option>
+                  <option value="تأكيد يدوي">تأكيد يدوي</option>
+                </select>
+              </div>
+
+              <div class="surface-sub p-3 space-y-2.5 border border-emerald-500/20">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-black text-emerald-200">التحكم بالصوت والإشعارات</span>
+                  <button type="button" onclick="testNotificationSound()" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-200 text-[11px] font-extrabold cursor-pointer">
+                    🔊 اختبار الصوت
+                  </button>
+                </div>
+
+                <div>
+                  <div class="flex items-center justify-between text-[11px] font-bold text-emerald-200/80 mb-1">
+                    <label for="soundVolumeRange">مستوى صوت التنبيهات</label>
+                    <span id="soundVolumeValueLabel" class="text-emerald-300 font-black">70%</span>
+                  </div>
+                  <input id="soundVolumeRange" type="range" min="0" max="100" step="5" value="70" oninput="handleVolumeChange(this.value)" class="w-full accent-emerald-400 cursor-pointer" />
+                </div>
+
+                <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-emerald-100">
+                  <input id="enableSystemNotifications" type="checkbox" checked onchange="handleNotificationsToggle(this.checked)" class="accent-emerald-500 w-4 h-4 rounded" />
+                  <span>تفعيل الإشعارات المرئية والمنبثقة في النظام</span>
+                </label>
+
+                <div class="space-y-1.5 pt-1 text-xs font-bold text-emerald-100">
+                  <label class="flex items-center gap-2 cursor-pointer">
+                    <input id="soundNewOrder" type="checkbox" checked onchange="saveSettingsConfig()" class="accent-emerald-500 w-4 h-4 rounded" />
+                    <span>صوت عند وصول أو تسجيل طلب جديد</span>
+                  </label>
+                  <label class="flex items-center gap-2 cursor-pointer">
+                    <input id="soundMatchedOrder" type="checkbox" checked onchange="saveSettingsConfig()" class="accent-emerald-500 w-4 h-4 rounded" />
+                    <span>صوت عند مطابقة الطلبات</span>
+                  </label>
+                  <label class="flex items-center gap-2 cursor-pointer">
+                    <input id="soundReturnOrder" type="checkbox" checked onchange="saveSettingsConfig()" class="accent-emerald-500 w-4 h-4 rounded" />
+                    <span>صوت عند إنشاء مرتجع</span>
+                  </label>
+                  <label class="flex items-center gap-2 cursor-pointer">
+                    <input id="soundDeficitAlert" type="checkbox" checked onchange="saveSettingsConfig()" class="accent-emerald-500 w-4 h-4 rounded" />
+                    <span>صوت وإشعار عند بلوغ حد عجز الموصل</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="surface-sub p-3 space-y-2.5 border border-amber-400/25">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-black text-amber-200">تنبيه واتساب عند بلوغ حد عجز الموصل</span>
+                  <button type="button" onclick="checkAndTriggerDeficitAlerts(true)" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 text-[11px] font-extrabold cursor-pointer">
+                    فحص وإرسال الآن
+                  </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label for="dailyDeficitLimitInput" class="block text-[11px] font-bold text-emerald-200/85 mb-1">حد العجز اليومي (ريال)</label>
+                    <input id="dailyDeficitLimitInput" type="number" step="0.01" min="0" oninput="saveSettingsConfig()" placeholder="مثال: 50" class="sys-input w-full text-xs sm:text-sm" />
+                  </div>
+                  <div>
+                    <label for="monthlyDeficitLimitInput" class="block text-[11px] font-bold text-emerald-200/85 mb-1">حد العجز الشهري (ريال)</label>
+                    <input id="monthlyDeficitLimitInput" type="number" step="0.01" min="0" oninput="saveSettingsConfig()" placeholder="مثال: 200" class="sys-input w-full text-xs sm:text-sm" />
+                  </div>
+                </div>
+
+                <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-amber-100 pt-0.5">
+                  <input id="autoSendDeficitWhatsapp" type="checkbox" checked onchange="saveSettingsConfig()" class="accent-amber-400 w-4 h-4 rounded" />
+                  <span>إرسال رسالة واتساب تلقائياً لرقم التقارير عند وصول العجز اليومي أو الشهري للحد المحدد</span>
+                </label>
+
+                <div id="deficitAlertStatusText" class="text-[11px] text-emerald-200/75 font-semibold">
+                  حالة مراقبة العجز: نشطة • يتم التحقق تلقائياً عند تسوية النوافذ
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- بطاقة حذف كل سجلات العمل المحمية برمز التحقق 737967183 -->
+          <div id="wipeWorkRecordsSection" class="surface-card p-4 sm:p-5 space-y-3 border-2 border-rose-500/35">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rose-500/20 pb-3">
+              <div class="space-y-0.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 class="text-base font-black text-rose-200">حذف كل سجلات العمل</h2>
+                  <span class="px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-200 text-[11px] font-extrabold">
+                    إجراء محمي برمز تحقق
+                  </span>
+                </div>
+                <p class="text-xs text-rose-100/75">
+                  يؤدي هذا الخيار إلى تصفير وحذف كافة سجلات العمل (الطلبات، المرتجعات، النوافذ المفتوحة والمغلقة، سجل النوافذ، العجز/الفائض، وإعادة ضبط عدادات العمل) مع الإبقاء على حسابات الموصلين وإعدادات النظام.
+                </p>
+              </div>
+            </div>
+
+            <form id="wipeWorkRecordsForm" onsubmit="handleWipeAllWorkRecords(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+              <div class="md:col-span-6">
+                <label for="wipeRecordsSecretCodeInput" class="block text-xs font-extrabold text-rose-200 mb-1">
+                  رمز التحقق السري لتنفيذ الحذف
+                </label>
+                <input
+                  id="wipeRecordsSecretCodeInput"
+                  type="password"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  oninput="clearWipeRecordsFeedback()"
+                  placeholder="أدخل رمز التحقق المطلوب"
+                  class="sys-input w-full text-sm font-black border-rose-400/35 focus:border-rose-400"
+                />
+              </div>
+
+              <div class="md:col-span-6">
+                <button
+                  id="wipeWorkRecordsSubmitBtn"
+                  type="submit"
+                  class="w-full py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-black cursor-pointer transition shadow-lg"
+                >
+                  🗑️ حذف كل سجلات العمل
+                </button>
+              </div>
+            </form>
+
+            <div id="wipeRecordsFeedbackBox" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-extrabold border"></div>
+          </div>
+
+          <div class="surface-card p-4 sm:p-5 space-y-3 overflow-x-auto">
+            <h2 class="text-base font-black text-white">قائمة حسابات الموصلين</h2>
+            <table class="w-full text-right text-xs sm:text-sm min-w-[640px]">
+              <thead>
+                <tr class="border-b border-emerald-500/20 text-emerald-200/75">
+                  <th class="py-2.5 px-2.5">الاسم</th>
+                  <th class="py-2.5 px-2.5">اسم المستخدم</th>
+                  <th class="py-2.5 px-2.5">كلمة المرور</th>
+                  <th class="py-2.5 px-2.5">الجوال</th>
+                  <th class="py-2.5 px-2.5">الحالة</th>
+                  <th class="py-2.5 px-2.5">إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="courierAccountsTableBody" class="divide-y divide-emerald-500/10"></tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <div id="toastContainer" class="no-print fixed bottom-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+
+  <!-- نافذة تسوية إغلاق نافذة الموصل -->
+  <div id="closeWindowSettlementModal" class="no-print hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="surface-card w-full max-w-lg p-5 space-y-4 border-2 border-emerald-400/40 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-emerald-500/20 pb-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[11px] font-extrabold">
+            تسوية إغلاق نافذة التشغيل
+          </span>
+          <h3 id="closeModalCourierName" class="text-lg font-black text-white mt-1">تسوية الموصل</h3>
+        </div>
+        <button type="button" onclick="cancelCloseWindowModal()" class="w-8 h-8 rounded-lg bg-[#081510] hover:bg-rose-600/80 border border-emerald-500/25 text-white text-sm font-black cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="surface-sub p-2.5">
+          <div class="text-[11px] text-emerald-200/75 font-bold">إجمالي الطلبات</div>
+          <div id="closeModalGrossTotal" class="text-sm font-black text-white mt-0.5">0 ريال</div>
+        </div>
+        <div class="surface-sub p-2.5">
+          <div class="text-[11px] text-rose-200/80 font-bold">المرتجعات المعتمدة</div>
+          <div id="closeModalReturnsTotal" class="text-sm font-black text-rose-300 mt-0.5">0 ريال</div>
+        </div>
+        <div class="rounded-xl bg-emerald-500/15 border border-emerald-400/40 p-2.5">
+          <div class="text-[11px] text-emerald-200 font-bold">المطلوب تحصيله (الصافي)</div>
+          <div id="closeModalRequiredNet" class="text-sm font-black text-emerald-300 mt-0.5">0 ريال</div>
+        </div>
+      </div>
+
+      <form id="closeWindowSettlementForm" onsubmit="confirmCloseWindowSettlement(event)" class="space-y-3">
+        <input id="closingWindowIdInput" type="hidden" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="closeWindowCashInput" class="block text-xs font-extrabold text-emerald-200 mb-1">
+              إجمالي الدفع كاش (ريال)
+            </label>
+            <input
+              id="closeWindowCashInput"
+              type="number"
+              step="0.01"
+              min="0"
+              oninput="updateCloseWindowVariancePreview()"
+              placeholder="0.00"
+              class="sys-input w-full text-base font-black text-emerald-300"
+              required
+            />
+          </div>
+
+          <div>
+            <label for="closeWindowCardInput" class="block text-xs font-extrabold text-sky-200 mb-1">
+              إجمالي الدفع شبكة (ريال)
+            </label>
+            <input
+              id="closeWindowCardInput"
+              type="number"
+              step="0.01"
+              min="0"
+              oninput="updateCloseWindowVariancePreview()"
+              placeholder="0.00"
+              class="sys-input w-full text-base font-black text-sky-300"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="surface-sub p-3.5 space-y-2">
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span class="text-emerald-200/80">إجمالي المحصل (كاش + شبكة):</span>
+            <span id="closeModalCollectedSum" class="text-sm font-black text-white">0 ريال</span>
+          </div>
+          <div class="flex items-center justify-between text-xs font-bold pt-1.5 border-t border-emerald-500/15">
+            <span class="text-emerald-200/80">نتيجة المطابقة (عجز / فائض):</span>
+            <span id="closeModalVarianceBadge" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 text-xs font-black">
+              متطابق تماماً (0 ريال)
+            </span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 pt-1">
+          <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black cursor-pointer transition">
+            ✓ حفظ التسوية وإغلاق النافذة
+          </button>
+          <button type="button" onclick="cancelCloseWindowModal()" class="py-2.5 px-4 rounded-xl bg-[#081510] hover:bg-[#1b3a2e] border border-emerald-500/25 text-emerald-200 text-xs font-bold cursor-pointer">
+            إلغاء
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة تأكيد حذف كل سجلات العمل بعد التحقق من الرمز 737967183 -->
+  <div id="confirmWipeRecordsModal" class="no-print hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="surface-card w-full max-w-md p-5 space-y-4 border-2 border-rose-500/50 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-rose-500/25 pb-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/45 text-rose-200 text-[11px] font-extrabold">
+            تأكيد نهائي لحذف سجلات العمل
+          </span>
+          <h3 class="text-lg font-black text-white mt-1">هل أنت متأكد من حذف كل سجلات العمل؟</h3>
+        </div>
+        <button type="button" onclick="cancelWipeRecordsConfirmation()" class="w-8 h-8 rounded-lg bg-[#081510] hover:bg-rose-600/80 border border-emerald-500/25 text-white text-sm font-black cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <p class="text-xs text-rose-100/85 leading-relaxed">
+        تم التحقق من صحة رمز التحقق. بالضغط على «تأكيد الحذف الآن» سيتم مسح كافة الطلبات، المرتجعات، النوافذ، سجل النوافذ، العجز/الفائض، وإعادة ضبط عدادات العمل فوراً.
+      </p>
+
+      <div class="flex items-center gap-2 pt-1">
+        <button type="button" onclick="executeWipeAllWorkRecordsConfirmed()" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-black cursor-pointer transition">
+          ✓ تأكيد الحذف الآن
+        </button>
+        <button type="button" onclick="cancelWipeRecordsConfirmation()" class="py-2.5 px-4 rounded-xl bg-[#081510] hover:bg-[#1b3a2e] border border-emerald-500/25 text-emerald-200 text-xs font-bold cursor-pointer">
+          إلغاء
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // الثوابت وحالة التطبيق العامة
+    // =========================================================================
+    const STORAGE_KEY = 'wadah_alulya_cashier_courier_v3';
+    const DEFAULT_BRANCH_NAME = 'فرع العليا';
+    const WIPE_WORK_RECORDS_SECRET_CODE = '737967183';
+    const CASHIER_AUTH_EMAIL = 'waddah3546@gmail.com';
+    const CASHIER_AUTH_PASSWORD = '737967183';
+
+    let state = null;
+    let currentSessionRole = null; // null | 'CASHIER' | 'COURIER'
+    let currentView = 'login';
+    let selectedStatusTile = 'CASHIER_ENTRY';
+    let activeCourierOnlyOrderId = null;
+    let analyticsPeriod = 'TODAY';
+    let selectedReportSize = 'A4';
+    let loggedInCourierId = null;
+    let selectedCourier3dCard = 'GREEN';
+    let courierOrdersListVisible = true;
+    let showLastClosedActiveWindows = false;
+    let pendingClosingWindowMeta = null;
+    let pendingWipeConfirmed = false;
+    let audioCtx = null;
+    let toastTimer = null;
+    let crystalClockTimer = null;
+    let printTargetCleanupTimer = null;
+
+    const REPORT_SIZE_SPECS = {
+      A4: {
+        label: 'A4 قياسي',
+        pageRule: '@page { size: A4 portrait; margin: 12mm; }',
+        bodyClass: 'print-size-A4',
+        desc: 'A4 (210mm × 297mm) — عرض تفصيلي كامل للجداول والمؤشرات'
+      },
+      A5: {
+        label: 'A5 موجز',
+        pageRule: '@page { size: A5 portrait; margin: 8mm; }',
+        bodyClass: 'print-size-A5',
+        desc: 'A5 (148mm × 210mm) — تنسيق موجز ومتوازن للتقارير السريعة'
+      },
+      '80mm': {
+        label: '80mm حراري',
+        pageRule: '@page { size: 80mm auto; margin: 4mm; }',
+        bodyClass: 'print-size-80mm',
+        desc: '80mm حراري — تنسيق ضيق مناسب لطابعات الكاشير والفواتير الحرارية'
+      }
+    };
+
+    // =========================================================================
+    // دوال مساعدة للأرقام والتاريخ والنصوص واسم الفرع
+    // =========================================================================
+    function safeNum(v) {
+      const n = Number(v);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function formatNum(v) {
+      const n = safeNum(v);
+      return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/\.00$/, '');
+    }
+
+    function formatSAR(v) {
+      return `${formatNum(v)} ريال`;
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function normalizeIdentifier(val) {
+      return String(val ?? '').trim().toLowerCase();
+    }
+
+    function getBranchName() {
+      const val = String(state?.branchName ?? '').trim();
+      return val || DEFAULT_BRANCH_NAME;
+    }
+
+    function getSystemName() {
+      const val = String(state?.systemName ?? '').trim();
+      return val || 'نظام وضاح الحزمي';
+    }
+
+    function applyBranchBrandingEverywhere() {
+      const branch = getBranchName();
+      const sysName = getSystemName();
+
+      document.title = `تطبيق الكاشير وتطبيق الموصل — ${sysName} (${branch})`;
+
+      const topHeaderLabel = document.getElementById('topHeaderSystemBranchLabel');
+      if (topHeaderLabel) {
+        topHeaderLabel.textContent = `تطبيق الكاشير وتطبيق الموصل — ${sysName} (${branch})`;
+      }
+
+      const sidebarBranchTitle = document.getElementById('sidebarBranchTitle');
+      if (sidebarBranchTitle) sidebarBranchTitle.textContent = branch;
+
+      const sidebarSystemSubtitle = document.getElementById('sidebarSystemSubtitle');
+      if (sidebarSystemSubtitle) sidebarSystemSubtitle.textContent = sysName;
+
+      const sidebarFooterBrand = document.getElementById('sidebarFooterBrandName');
+      if (sidebarFooterBrand) sidebarFooterBrand.textContent = sysName;
+
+      const loginBranchBadge = document.getElementById('loginBranchBadge');
+      if (loginBranchBadge) loginBranchBadge.textContent = `● بوابة الدخول الموحدة • ${branch}`;
+
+      const loginMainTitle = document.getElementById('loginMainTitle');
+      if (loginMainTitle) loginMainTitle.textContent = `تسجيل الدخول — ${sysName}`;
+
+      const overviewBranchPill = document.getElementById('overviewBranchPill');
+      if (overviewBranchPill) overviewBranchPill.textContent = `${branch} • متابعة مباشرة`;
+
+      const overviewWelcomeHeading = document.getElementById('overviewWelcomeHeading');
+      if (overviewWelcomeHeading) overviewWelcomeHeading.textContent = `صباح الخير، ${sysName}`;
+
+      const overviewSubtitleDesc = document.getElementById('overviewSubtitleDesc');
+      if (overviewSubtitleDesc) {
+        overviewSubtitleDesc.textContent = `متابعة فورية لحركة الطلبات والموصلين والنوافذ في ${branch} مع رسومات بيانية دائرية وتفاصيل مالية وتشغيلية دقيقة.`;
+      }
+
+      const donutCouriersBranchSub = document.getElementById('donutCouriersBranchSub');
+      if (donutCouriersBranchSub) {
+        donutCouriersBranchSub.textContent = `نسب المبالغ المسجلة لكل موصل في ${branch}`;
+      }
+
+      const currentBranchActiveBadge = document.getElementById('currentBranchActiveBadge');
+      if (currentBranchActiveBadge) {
+        currentBranchActiveBadge.textContent = `الفرع الحالي: ${branch}`;
+      }
+
+      const branchNameInput = document.getElementById('branchNameInput');
+      if (branchNameInput && document.activeElement !== branchNameInput) {
+        branchNameInput.value = branch;
+      }
+    }
+
+    function handleSaveBranchName(e) {
+      e.preventDefault();
+      if (!state) state = loadState();
+      const input = document.getElementById('branchNameInput');
+      const nextBranch = String(input?.value || '').trim();
+      if (!nextBranch) {
+        showToast('يرجى إدخال اسم الفرع أولاً');
+        input?.focus();
+        return;
+      }
+
+      state.branchName = nextBranch;
+      if (!state.liveBanner || state.liveBanner.badge === 'تشغيل مباشر') {
+        state.liveBanner = {
+          badge: 'تحديث الفرع',
+          text: `${getSystemName()} — ${nextBranch} جاهز لمتابعة الكاشير والموصلين والنوافذ`,
+          time: new Date().toISOString()
+        };
+      }
+
+      saveState({
+        badge: 'تحديث الفرع',
+        text: `تم تحديث اسم الفرع إلى «${nextBranch}»`
+      });
+      showToast(`تم حفظ اسم الفرع وتحديثه إلى «${nextBranch}»`);
+    }
+
+    function resetDefaultBranchName() {
+      if (!state) state = loadState();
+      state.branchName = DEFAULT_BRANCH_NAME;
+      const input = document.getElementById('branchNameInput');
+      if (input) input.value = DEFAULT_BRANCH_NAME;
+
+      saveState({
+        badge: 'تحديث الفرع',
+        text: `تمت استعادة اسم الفرع الافتراضي «${DEFAULT_BRANCH_NAME}»`
+      });
+      showToast(`تمت استعادة اسم الفرع الافتراضي «${DEFAULT_BRANCH_NAME}»`);
+    }
+
+    function formatTime12(iso) {
+      try {
+        const d = iso ? new Date(iso) : new Date();
+        if (isNaN(d.getTime())) return '12:03 ص';
+        let h = d.getHours();
+        const m = String(d.getMinutes()).padStart(2, '0');
+        const period = h >= 12 ? 'م' : 'ص';
+        h = h % 12;
+        if (h === 0) h = 12;
+        return `${h}:${m} ${period}`;
+      } catch (e) {
+        return '12:03 ص';
+      }
+    }
+
+    function formatFullTime12(iso) {
+      try {
+        const d = iso ? new Date(iso) : new Date();
+        if (isNaN(d.getTime())) return '12:04:58 ص';
+        let h = d.getHours();
+        const m = String(d.getMinutes()).padStart(2, '0');
+        const s = String(d.getSeconds()).padStart(2, '0');
+        const period = h >= 12 ? 'م' : 'ص';
+        h = h % 12;
+        if (h === 0) h = 12;
+        return `${h}:${m}:${s} ${period}`;
+      } catch (e) {
+        return '12:04:58 ص';
+      }
+    }
+
+    function todayISO() {
+      try {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      } catch (e) {
+        return '2026-01-01';
+      }
+    }
+
+    // =========================================================================
+    // الساعة الكرستالية (عقارب فضية وذهبية + أرقام فسفورية)
+    // =========================================================================
+    function updateCrystalClock() {
+      try {
+        const now = new Date();
+        if (isNaN(now.getTime())) return;
+        const hours24 = now.getHours();
+        const minutes = now.getMinutes();
+        const seconds = now.getSeconds();
+
+        const period = hours24 >= 12 ? 'م' : 'ص';
+        let hours12 = hours24 % 12;
+        if (hours12 === 0) hours12 = 12;
+
+        const hStr = String(hours12).padStart(2, '0');
+        const mStr = String(minutes).padStart(2, '0');
+        const sStr = String(seconds).padStart(2, '0');
+
+        const digitalEl = document.getElementById('crystalDigitalClock');
+        if (digitalEl) {
+          digitalEl.textContent = `${hStr}:${mStr}:${sStr} ${period}`;
+        }
+
+        const dateEl = document.getElementById('crystalClockDate');
+        if (dateEl) {
+          try {
+            dateEl.textContent = now.toLocaleDateString('ar-SA', {
+              weekday: 'short',
+              day: 'numeric',
+              month: 'short'
+            });
+          } catch (e) {
+            dateEl.textContent = todayISO();
+          }
+        }
+
+        const secondDeg = seconds * 6;
+        const minuteDeg = minutes * 6 + seconds * 0.1;
+        const hourDeg = ((hours24 % 12) + minutes / 60) * 30;
+
+        const secHand = document.getElementById('crystalSecondHand');
+        const minHand = document.getElementById('crystalMinuteHand');
+        const hrHand = document.getElementById('crystalHourHand');
+
+        if (secHand) secHand.style.transform = `translateX(-50%) rotate(${secondDeg}deg)`;
+        if (minHand) minHand.style.transform = `translateX(-50%) rotate(${minuteDeg}deg)`;
+        if (hrHand) hrHand.style.transform = `translateX(-50%) rotate(${hourDeg}deg)`;
+      } catch (e) {}
+    }
+
+    function startCrystalClock() {
+      updateCrystalClock();
+      if (crystalClockTimer) clearInterval(crystalClockTimer);
+      crystalClockTimer = setInterval(updateCrystalClock, 1000);
+    }
+
+    // =========================================================================
+    // الحالة الابتدائية وبيانات المعاينة
+    // =========================================================================
+    function createInitialState() {
+      const now = Date.now();
+      const isoAgo = (mins) => new Date(now - mins * 60000).toISOString();
+
+      return {
+        branchName: DEFAULT_BRANCH_NAME,
+        systemName: 'نظام وضاح الحزمي',
+        lastSavedAt: new Date().toISOString(),
+        liveBanner: {
+          badge: 'تشغيل مباشر',
+          text: `نظام وضاح الحزمي — ${DEFAULT_BRANCH_NAME} جاهز لمتابعة الكاشير والموصلين والنوافذ`,
+          time: new Date().toISOString()
+        },
+        settings: {
+          whatsappNumber: '966500000000',
+          messageType: 'ملخص يومي',
+          sendMode: 'مباشر',
+          soundNewOrder: true,
+          soundMatchedOrder: true,
+          soundReturnOrder: true,
+          soundDeficitAlert: true,
+          soundVolume: 70,
+          notificationsEnabled: true,
+          dailyDeficitLimit: 50,
+          monthlyDeficitLimit: 200,
+          autoSendDeficitWhatsapp: true
+        },
+        couriers: [
+          {
+            id: 'courier_salem',
+            name: 'سالم الحربي',
+            username: 'salem',
+            phone: '0500000001',
+            password: '123',
+            active: true,
+            distanceKm: 18
+          },
+          {
+            id: 'courier_khaled',
+            name: 'خالد العتيبي',
+            username: 'khaled',
+            phone: '0500000002',
+            password: '123',
+            active: true,
+            distanceKm: 24
+          },
+          {
+            id: 'courier_fahad',
+            name: 'فهد القحطاني',
+            username: 'fahad',
+            phone: '0500000003',
+            password: '123',
+            active: false,
+            distanceKm: 12
+          }
+        ],
+        windows: [
+          {
+            id: 'win_closed_salem_1',
+            courierId: 'courier_salem',
+            status: 'CLOSED',
+            openedAt: isoAgo(240),
+            closedAt: isoAgo(95),
+            settlement: {
+              cashAmount: 420,
+              cardAmount: 360,
+              collectedTotal: 780,
+              grossTotal: 800,
+              returnsTotal: 20,
+              requiredNet: 780,
+              variance: 0,
+              settledAt: isoAgo(95)
+            }
+          },
+          {
+            id: 'win_closed_khaled_1',
+            courierId: 'courier_khaled',
+            status: 'CLOSED',
+            openedAt: isoAgo(210),
+            closedAt: isoAgo(65),
+            settlement: {
+              cashAmount: 290,
+              cardAmount: 225,
+              collectedTotal: 515,
+              grossTotal: 540,
+              returnsTotal: 0,
+              requiredNet: 540,
+              variance: -25,
+              settledAt: isoAgo(65)
+            }
+          },
+          {
+            id: 'win_closed_fahad_inactive',
+            courierId: 'courier_fahad',
+            status: 'CLOSED',
+            openedAt: isoAgo(300),
+            closedAt: isoAgo(140),
+            settlement: {
+              cashAmount: 310,
+              cardAmount: 190,
+              collectedTotal: 500,
+              grossTotal: 500,
+              returnsTotal: 0,
+              requiredNet: 500,
+              variance: 0,
+              settledAt: isoAgo(140)
+            }
+          }
+        ],
+        orders: [
+          {
+            id: 'ord_demo_1',
+            orderCode: 'W-88412011',
+            source: 'تطبيق الموصل',
+            amount: 450,
+            paymentMethod: 'نقدي',
+            status: 'MATCHED',
+            processedAsMatched: true,
+            courierId: 'courier_salem',
+            windowId: 'win_closed_salem_1',
+            deleted: false,
+            createdAt: isoAgo(180)
+          },
+          {
+            id: 'ord_demo_2',
+            orderCode: 'W-88412012',
+            source: 'تطبيق الموصل',
+            amount: 350,
+            paymentMethod: 'شبكة',
+            status: 'MATCHED',
+            processedAsMatched: true,
+            courierId: 'courier_salem',
+            windowId: 'win_closed_salem_1',
+            deleted: false,
+            createdAt: isoAgo(130)
+          },
+          {
+            id: 'ord_demo_3',
+            orderCode: 'W-88412013',
+            source: 'تطبيق الموصل',
+            amount: 540,
+            paymentMethod: 'نقدي',
+            status: 'MATCHED',
+            processedAsMatched: true,
+            courierId: 'courier_khaled',
+            windowId: 'win_closed_khaled_1',
+            deleted: false,
+            createdAt: isoAgo(110)
+          },
+          {
+            id: 'ord_demo_4',
+            orderCode: 'W-88412014',
+            source: 'تطبيق الموصل',
+            amount: 500,
+            paymentMethod: 'نقدي',
+            status: 'MATCHED',
+            processedAsMatched: true,
+            courierId: 'courier_fahad',
+            windowId: 'win_closed_fahad_inactive',
+            deleted: false,
+            createdAt: isoAgo(200)
+          }
+        ],
+        returns: [
+          {
+            id: 'ret_demo_1',
+            orderId: '',
+            orderCode: 'W-99100201',
+            courierId: 'courier_salem',
+            windowId: 'win_closed_salem_1',
+            amount: 20,
+            reason: 'إلغاء صنف إضافي باعتماد الكاشير',
+            status: 'معتمد',
+            rejectedByCashier: false,
+            createdAt: isoAgo(120)
+          }
+        ]
+      };
+    }
+
+    // =========================================================================
+    // الصوت والإشعارات ومراقبة العجز عبر واتساب
+    // =========================================================================
+    function playNotificationTone(kind) {
+      if (!state?.settings) return;
+      if (kind === 'newOrder' && !state.settings.soundNewOrder) return;
+      if (kind === 'matched' && !state.settings.soundMatchedOrder) return;
+      if (kind === 'return
